@@ -183,6 +183,150 @@ const SIX_CORE_SERVICES = [
   },
 ];
 
+const INITIAL_PORTFOLIO_ITEMS = [
+  {
+    title: 'TechNova Corporate Website & Client Portal',
+    slug: 'technova-corporate-website-client-portal',
+    tag: 'Sample Project',
+    category: 'Website Development',
+    clientName: 'TechNova Solutions Ltd.',
+    description:
+      'A five-page responsive corporate platform with interactive service catalogs, client inquiry automation, and high-speed performance optimization.',
+    details:
+      'Designed as a demonstration of our full-stack web engineering service. Includes responsive Home, About, Services, Portfolio, and Contact pages backed by a Node.js/Express REST API and MongoDB database.',
+    deliverables: [
+      'Responsive 5-Page React Frontend',
+      'Express & MongoDB Inquiry Backend',
+      'Admin Content & Request Management Panel',
+      'Technical SEO & Metadata Configuration',
+    ],
+    technologies: ['React.js', 'Node.js', 'Express', 'MongoDB', 'Tailwind CSS'],
+    image:
+      'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1000&q=80',
+    liveUrl: '',
+    displayOrder: 1,
+    isFeatured: true,
+    isActive: true,
+  },
+  {
+    title: 'GreenLeaf Organics Meta Ads Campaign Setup',
+    slug: 'greenleaf-organics-meta-ads-campaign',
+    tag: 'Sample Campaign',
+    category: 'Meta Ads and Digital Marketing',
+    clientName: 'GreenLeaf Organics BD',
+    description:
+      'Full-funnel Facebook & Instagram acquisition campaign with Server-Side Conversions API, audience segmentation, and ad creative testing.',
+    details:
+      'Demonstrates our structured digital marketing workflow, including Meta Pixel installation, custom audience retargeting funnels, and weekly conversion reporting.',
+    deliverables: [
+      'Meta Pixel & Conversions API Setup',
+      'Custom & Lookalike Audience Architecture',
+      'Ad Creative Variations & Copy Sets',
+      'Weekly Conversion Performance Report',
+    ],
+    technologies: ['Meta Ads Manager', 'Conversions API', 'Pixel Tracking', 'A/B Creative Testing'],
+    image:
+      'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80',
+    liveUrl: '',
+    displayOrder: 2,
+    isFeatured: true,
+    isActive: true,
+  },
+  {
+    title: 'FinEdge SaaS Product Launch Landing Page',
+    slug: 'finedge-saas-product-launch-landing-page',
+    tag: 'Sample Project',
+    category: 'Landing Page Design',
+    clientName: 'FinEdge Technologies',
+    description:
+      'Fast promotional landing page built for a B2B software launch, featuring clear value proposition sections and lead capture forms.',
+    details:
+      'Built to showcase conversion-focused single-page design with clear call-to-action hierarchy, mobile-first layout, and fast load performance.',
+    deliverables: [
+      'Responsive Promotional Landing Page',
+      'Lead Capture Form with Database Storage',
+      'Mobile Performance & Core Web Vitals Tuning',
+    ],
+    technologies: ['React', 'Vite', 'Tailwind CSS', 'Conversion Copy'],
+    image:
+      'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=1000&q=80',
+    liveUrl: '',
+    displayOrder: 3,
+    isFeatured: true,
+    isActive: true,
+  },
+  {
+    title: 'MedCare Cloud Hosting & SSL Deployment',
+    slug: 'medcare-cloud-hosting-ssl-deployment',
+    tag: 'Sample Project',
+    category: 'Domain and Hosting Assistance',
+    clientName: 'MedCare Diagnostics',
+    description:
+      'Managed cloud VPS configuration with SSL certificate installation, DNS management, automated backups, and business email setup.',
+    details:
+      'Illustrates our infrastructure assistance service for businesses migrating websites to reliable cloud hosting with HTTPS security.',
+    deliverables: [
+      'Domain DNS & Cloud Hosting Configuration',
+      'HTTPS / Let’s Encrypt SSL Certificate Setup',
+      'Custom Business Email Provisioning',
+    ],
+    technologies: ['Cloud Hosting', 'Nginx', 'SSL Certificate', 'DNS Configuration'],
+    image:
+      'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1000&q=80',
+    liveUrl: '',
+    displayOrder: 4,
+    isFeatured: false,
+    isActive: true,
+  },
+  {
+    title: 'Aura Lifestyle Brand Identity System',
+    slug: 'aura-lifestyle-brand-identity-system',
+    tag: 'Sample Project',
+    category: 'Graphic Design and Branding',
+    clientName: 'Aura Lifestyle Studio',
+    description:
+      'Cohesive brand identity package including primary vector logo suite, color palette guidelines, stationery, and social media templates.',
+    details:
+      'Showcases our visual branding deliverables for new businesses establishing a consistent look across print and social media channels.',
+    deliverables: [
+      'Vector Logo Suite (AI, SVG, PDF, PNG)',
+      'Typography & Color Palette Style Guide',
+      'Social Media Post & Banner Templates',
+    ],
+    technologies: ['Brand Identity', 'Vector Design', 'Style Guidelines', 'Social Media Kit'],
+    image:
+      'https://images.unsplash.com/photo-1626785774573-4b799315345d?auto=format&fit=crop&w=1000&q=80',
+    liveUrl: '',
+    displayOrder: 5,
+    isFeatured: false,
+    isActive: true,
+  },
+  {
+    title: 'Property Hub Technical & On-Page SEO',
+    slug: 'property-hub-technical-on-page-seo',
+    tag: 'Sample Project',
+    category: 'SEO Services',
+    clientName: 'Property Hub BD',
+    description:
+      'Technical SEO audit, structured schema markup, keyword mapping, and on-page optimization for organic search visibility.',
+    details:
+      'Demonstrates our search optimization process covering technical site health, page speed, metadata optimization, and Google Search Console setup.',
+    deliverables: [
+      'Technical SEO & Site Health Audit',
+      'Target Keyword Research & Mapping',
+      'On-Page Meta Tags & Schema Markup',
+    ],
+    technologies: ['Technical SEO', 'Schema.org', 'Search Console', 'Keyword Strategy'],
+    image:
+      'https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?auto=format&fit=crop&w=1000&q=80',
+    liveUrl: '',
+    displayOrder: 6,
+    isFeatured: false,
+    isActive: true,
+  },
+];
+
 module.exports = {
   SIX_CORE_SERVICES,
+  INITIAL_PORTFOLIO_ITEMS,
 };

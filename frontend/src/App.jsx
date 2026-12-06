@@ -32,6 +32,7 @@ const AdminProjectsPage = lazy(() => import('./pages/admin/AdminProjectsPage'));
 const AdminPaymentsPage = lazy(() => import('./pages/admin/AdminPaymentsPage'));
 const AdminMessagesPage = lazy(() => import('./pages/admin/AdminMessagesPage'));
 const AdminServicesPage = lazy(() => import('./pages/admin/AdminServicesPage'));
+const AdminPortfolioPage = lazy(() => import('./pages/admin/AdminPortfolioPage'));
 const AdminCustomersPage = lazy(() => import('./pages/admin/AdminCustomersPage'));
 
 const PageLoader = () => (
@@ -175,6 +176,14 @@ const App = () => {
               element={
                 <ProtectedRoute allowedRoles={['admin']}>
                   <AdminServicesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/portfolio"
+              element={
+                <ProtectedRoute allowedRoles={['admin']}>
+                  <AdminPortfolioPage />
                 </ProtectedRoute>
               }
             />

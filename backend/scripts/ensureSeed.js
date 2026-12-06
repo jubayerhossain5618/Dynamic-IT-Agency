@@ -6,7 +6,8 @@ const Project = require('../models/Project');
 const Payment = require('../models/Payment');
 const Message = require('../models/Message');
 const ContactMessage = require('../models/ContactMessage');
-const { SIX_CORE_SERVICES } = require('./seedData');
+const PortfolioItem = require('../models/PortfolioItem');
+const { SIX_CORE_SERVICES, INITIAL_PORTFOLIO_ITEMS } = require('./seedData');
 
 const ensureInitialData = async (forceReset = false) => {
   if (forceReset) {
@@ -19,6 +20,7 @@ const ensureInitialData = async (forceReset = false) => {
       Payment.deleteMany({}),
       Message.deleteMany({}),
       ContactMessage.deleteMany({}),
+      PortfolioItem.deleteMany({}),
     ]);
     console.log('[Seed] Existing collections cleared.');
   }
@@ -41,6 +43,13 @@ const ensureInitialData = async (forceReset = false) => {
     allServices.forEach((s) => {
       servicesMap[s.slug] = s;
     });
+  }
+
+  // 1b. Ensure initial portfolio showcase items exist if collection is empty
+  const existingPortfolioCount = await PortfolioItem.countDocuments();
+  if (existingPortfolioCount === 0) {
+    const createdPortfolio = await PortfolioItem.insertMany(INITIAL_PORTFOLIO_ITEMS);
+    console.log(`[Seed] Inserted ${createdPortfolio.length} initial portfolio showcase projects.`);
   }
 
   // 2. Ensure default Admin account exists

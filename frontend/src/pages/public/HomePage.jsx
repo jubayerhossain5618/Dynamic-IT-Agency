@@ -149,22 +149,38 @@ const faqItems = [
 const HomePage = () => {
   const [services, setServices] = useState([]);
   const [loadingServices, setLoadingServices] = useState(true);
+  const [portfolioItems, setPortfolioItems] = useState(featuredPortfolio);
   const [activeStep, setActiveStep] = useState(0);
   const [pausedStep, setPausedStep] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
 
   useEffect(() => {
-    const loadServices = async () => {
+    const loadHomepageData = async () => {
       try {
-        const { data } = await api.get('/services');
-        setServices(data.services || []);
-      } catch (_err) {
-        setServices([]);
+        const [servicesRes, portfolioRes] = await Promise.allSettled([
+          api.get('/services'),
+          api.get('/portfolio'),
+        ]);
+
+        if (servicesRes.status === 'fulfilled') {
+          setServices(servicesRes.value.data.services || []);
+        } else {
+          setServices([]);
+        }
+
+        if (portfolioRes.status === 'fulfilled') {
+          const allItems = portfolioRes.value.data.items || [];
+          const featured = allItems.filter((item) => item.isFeatured);
+          const showcase = (featured.length > 0 ? featured : allItems).slice(0, 3);
+          if (showcase.length > 0) {
+            setPortfolioItems(showcase);
+          }
+        }
       } finally {
         setLoadingServices(false);
       }
     };
-    loadServices();
+    loadHomepageData();
   }, []);
 
   useEffect(() => {
@@ -587,44 +603,49 @@ const HomePage = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
-          {featuredPortfolio.map((item) => (
-            <div
-              key={item.title}
-              className="studio-card bg-white rounded-xl border border-slate-200/90 overflow-hidden flex flex-col group"
-            >
-              <div className="h-48 overflow-hidden bg-slate-100 relative">
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#101828]/85 text-white">
-                  {item.tag}
-                </span>
-              </div>
-
-              <div className="p-6 flex-1 flex flex-col justify-between">
-                <div>
-                  <span className="text-xs font-semibold text-[#2563EB]">{item.category}</span>
-                  <h3 className="text-lg font-bold font-display text-[#101828] mt-1 mb-2">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm text-[#667085] leading-relaxed mb-5">{item.description}</p>
+          {portfolioItems.map((item) => {
+            const techStack = item.technologies || item.tech || [];
+            return (
+              <div
+                key={item._id || item.title}
+                className="studio-card bg-white rounded-xl border border-slate-200/90 overflow-hidden flex flex-col group"
+              >
+                <div className="h-48 overflow-hidden bg-slate-100 relative">
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#101828]/85 text-white">
+                    {item.tag || 'Client Project'}
+                  </span>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5 pt-4 border-t border-slate-100">
-                  {item.tech.map((t) => (
-                    <span
-                      key={t}
-                      className="px-2.5 py-1 text-xs font-medium bg-slate-100 rounded-md text-[#20242C]"
-                    >
-                      {t}
-                    </span>
-                  ))}
+                <div className="p-6 flex-1 flex flex-col justify-between">
+                  <div>
+                    <span className="text-xs font-semibold text-[#2563EB]">{item.category}</span>
+                    <h3 className="text-lg font-bold font-display text-[#101828] mt-1 mb-2">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-[#667085] leading-relaxed mb-5">
+                      {item.description}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5 pt-4 border-t border-slate-100">
+                    {techStack.map((t) => (
+                      <span
+                        key={t}
+                        className="px-2.5 py-1 text-xs font-medium bg-slate-100 rounded-md text-[#20242C]"
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
