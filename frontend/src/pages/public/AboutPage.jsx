@@ -18,6 +18,7 @@ import {
 import Navbar from '../../components/layout/Navbar';
 import Footer from '../../components/layout/Footer';
 import TypewriterText from '../../components/common/TypewriterText';
+import { useSiteContent } from '../../context/SiteContentContext';
 
 const coreValues = [
   {
@@ -90,16 +91,28 @@ const workingProcess = [
 ];
 
 const AboutPage = () => {
+  const { content } = useSiteContent();
+  const copy = content.about;
   const [activePhase, setActivePhase] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
+  const dynamicProcess = (copy.processSteps || []).map((step, idx) => ({
+    ...workingProcess[idx % workingProcess.length],
+    ...step,
+  }));
+
+  const dynamicValues = (copy.values || []).map((val, idx) => ({
+    ...coreValues[idx % coreValues.length],
+    ...val,
+  }));
+
   useEffect(() => {
-    if (isPaused) return undefined;
+    if (isPaused || dynamicProcess.length === 0) return undefined;
     const timer = setInterval(() => {
-      setActivePhase((prev) => (prev + 1) % workingProcess.length);
+      setActivePhase((prev) => (prev + 1) % dynamicProcess.length);
     }, 3000);
     return () => clearInterval(timer);
-  }, [isPaused]);
+  }, [isPaused, dynamicProcess.length]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC]">
@@ -117,64 +130,55 @@ const AboutPage = () => {
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#131C31] border border-blue-500/30 mb-4">
                 <span className="w-2 h-2 rounded-full bg-[#60A5FA] animate-pulse" />
                 <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#60A5FA]">
-                  // STUDIO MANIFESTO & ARCHITECTURE
+                  {copy.eyebrow}
                 </span>
               </div>
               <h1 className="text-3xl sm:text-5xl font-extrabold font-display text-white tracking-tight leading-[1.12]">
-                Bridging Creative Digital Services with{' '}
+                {copy.titleStart}{' '}
                 <span className="bg-gradient-to-r from-[#60A5FA] via-blue-300 to-white bg-clip-text text-transparent">
-                  Structured Software Engineering.
+                  {copy.titleAccent}
                 </span>
               </h1>
             </div>
             <div className="lg:col-span-5">
-              <TypewriterText
-                label="MANIFESTO // STUDIO BRIEF"
-                text="Dynamic IT is a full-service digital engineering studio and project tracking platform dedicated to helping businesses launch websites, run high-ROI campaigns, and scale with complete accountability."
-              />
+              <TypewriterText label={copy.typewriterLabel} text={copy.typewriterText} />
             </div>
           </div>
 
           {/* Architectural Studio Metrics Strip */}
           <div className="mt-14 grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="group relative p-5 rounded-2xl bg-[#101828]/90 hover:bg-[#152036] border border-slate-800 hover:border-[#3B82F6]/60 transition-all duration-300 hover:-translate-y-1 shadow-xl overflow-hidden">
-              <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-[#2563EB] to-[#60A5FA] opacity-0 group-hover:opacity-100 transition-opacity" />
-              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#60A5FA]">
-                01 // PRACTICE AREAS
-              </span>
-              <p className="text-2xl font-extrabold font-display text-white mt-1.5">
-                6 Disciplines
-              </p>
-              <p className="text-xs text-slate-400 mt-0.5">Engineering, Cloud, SEO & Growth</p>
-            </div>
-            <div className="group relative p-5 rounded-2xl bg-[#101828]/90 hover:bg-[#152036] border border-slate-800 hover:border-[#3B82F6]/60 transition-all duration-300 hover:-translate-y-1 shadow-xl overflow-hidden">
-              <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-[#2563EB] to-[#60A5FA] opacity-0 group-hover:opacity-100 transition-opacity" />
-              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#60A5FA]">
-                02 // WORKFLOW
-              </span>
-              <p className="text-2xl font-extrabold font-display text-white mt-1.5">
-                100% Portal-Driven
-              </p>
-              <p className="text-xs text-slate-400 mt-0.5">Zero scattered email spreadsheets</p>
-            </div>
-            <div className="group relative p-5 rounded-2xl bg-[#101828]/90 hover:bg-[#152036] border border-slate-800 hover:border-[#3B82F6]/60 transition-all duration-300 hover:-translate-y-1 shadow-xl overflow-hidden">
-              <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-[#2563EB] to-[#60A5FA] opacity-0 group-hover:opacity-100 transition-opacity" />
-              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#60A5FA]">
-                03 // ARCHITECTURE
-              </span>
-              <p className="text-2xl font-extrabold font-display text-white mt-1.5">
-                Full-Stack MERN
-              </p>
-              <p className="text-xs text-slate-400 mt-0.5">React, Node.js, Express & MongoDB</p>
-            </div>
-            <div className="group relative p-5 rounded-2xl bg-gradient-to-br from-[#162444] to-[#101828] border border-[#3B82F6]/50 hover:border-[#60A5FA] transition-all duration-300 hover:-translate-y-1 shadow-xl shadow-blue-600/15 overflow-hidden">
-              <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-[#2563EB] to-[#60A5FA]" />
-              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#60A5FA]">
-                04 // HEADQUARTERS
-              </span>
-              <p className="text-2xl font-extrabold font-display text-white mt-1.5">Dhaka, BD</p>
-              <p className="text-xs text-slate-300 mt-0.5">Serving local & global clients</p>
-            </div>
+            {(copy.metrics || []).map((metric, idx) => {
+              const isHighlighted = idx === (copy.metrics || []).length - 1;
+              return (
+                <div
+                  key={metric.label || idx}
+                  className={`group relative p-5 rounded-2xl transition-all duration-300 hover:-translate-y-1 shadow-xl overflow-hidden ${
+                    isHighlighted
+                      ? 'bg-gradient-to-br from-[#162444] to-[#101828] border border-[#3B82F6]/50 hover:border-[#60A5FA] shadow-blue-600/15'
+                      : 'bg-[#101828]/90 hover:bg-[#152036] border border-slate-800 hover:border-[#3B82F6]/60'
+                  }`}
+                >
+                  <div
+                    className={`absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-[#2563EB] to-[#60A5FA] ${
+                      isHighlighted ? '' : 'opacity-0 group-hover:opacity-100 transition-opacity'
+                    }`}
+                  />
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#60A5FA]">
+                    {metric.label}
+                  </span>
+                  <p className="text-2xl font-extrabold font-display text-white mt-1.5">
+                    {metric.value}
+                  </p>
+                  <p
+                    className={`text-xs mt-0.5 ${
+                      isHighlighted ? 'text-slate-300' : 'text-slate-400'
+                    }`}
+                  >
+                    {metric.subtext}
+                  </p>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -189,20 +193,18 @@ const AboutPage = () => {
                   <Target className="w-6 h-6" />
                 </div>
                 <span className="font-mono text-xs font-semibold text-brand-600 uppercase tracking-widest">
-                  01 // OUR MISSION
+                  {copy.missionCode}
                 </span>
               </div>
               <h2 className="text-2xl font-extrabold font-display text-slate-950 mb-3">
-                Accessible Engineering & Transparent Delivery
+                {copy.missionTitle}
               </h2>
               <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
-                To empower startups, SMEs, and enterprises with high-performing web engineering and
-                digital marketing services—while eliminating agency communication gaps through a
-                transparent, database-driven service and project tracking portal.
+                {copy.missionBody}
               </p>
             </div>
             <div className="mt-8 pt-4 border-t border-slate-100 font-mono text-[11px] text-slate-400">
-              MANDATE // CLIENT ACCOUNTABILITY FIRST
+              {copy.missionFooter}
             </div>
           </div>
 
@@ -213,20 +215,18 @@ const AboutPage = () => {
                   <Rocket className="w-6 h-6" />
                 </div>
                 <span className="font-mono text-xs font-semibold text-brand-400 uppercase tracking-widest">
-                  02 // OUR VISION
+                  {copy.visionCode}
                 </span>
               </div>
               <h2 className="text-2xl font-extrabold font-display text-white mb-3">
-                The Benchmark Digital Agency Platform
+                {copy.visionTitle}
               </h2>
               <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
-                To become the benchmark digital agency platform where every client interaction—from
-                initial service discovery and custom quotation acceptance to milestone tracking and
-                payment verification—is seamless, accountable, and measurable.
+                {copy.visionBody}
               </p>
             </div>
             <div className="mt-8 pt-4 border-t border-white/10 font-mono text-[11px] text-brand-400">
-              HORIZON // UNIFIED SERVICE & PROJECT ECOSYSTEM
+              {copy.visionFooter}
             </div>
           </div>
         </div>
@@ -241,22 +241,21 @@ const AboutPage = () => {
           <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-12 gap-6">
             <div className="max-w-2xl">
               <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#60A5FA] block mb-2">
-                03 // HOW WE OPERATE
+                {copy.processEyebrow}
               </span>
               <h2 className="text-3xl sm:text-4xl font-extrabold font-display text-white tracking-tight">
-                Our End-to-End Working Process
+                {copy.processHeading}
               </h2>
-              <p className="text-slate-400 mt-2 text-sm sm:text-base">
-                Every engagement follows a structured 4-stage lifecycle managed directly through the
-                Dynamic IT platform.
-              </p>
+              <p className="text-slate-400 mt-2 text-sm sm:text-base">{copy.processSubheading}</p>
             </div>
 
             <div className="flex items-center gap-2.5 font-mono text-xs font-semibold text-slate-300 bg-[#131C31] border border-blue-500/30 px-4 py-2.5 rounded-xl self-start lg:self-auto shadow-inner">
               <span className="w-2 h-2 rounded-full bg-[#60A5FA] animate-pulse" />
               <span>
                 ACTIVE STAGE:{' '}
-                <strong className="text-white">{workingProcess[activePhase].phase}</strong>
+                <strong className="text-white">
+                  {dynamicProcess[activePhase]?.phase || 'Phase 1'}
+                </strong>
               </span>
             </div>
           </div>
@@ -266,7 +265,9 @@ const AboutPage = () => {
             <div className="h-1.5 w-full bg-[#162033] rounded-full overflow-hidden relative border border-slate-800">
               <div
                 className="h-full bg-gradient-to-r from-[#2563EB] to-[#60A5FA] transition-all duration-700 ease-out rounded-full"
-                style={{ width: `${((activePhase + 1) / workingProcess.length) * 100}%` }}
+                style={{
+                  width: `${((activePhase + 1) / Math.max(dynamicProcess.length, 1)) * 100}%`,
+                }}
               />
               <div className="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/40 to-transparent animate-pulse-flow" />
             </div>
@@ -277,7 +278,7 @@ const AboutPage = () => {
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
           >
-            {workingProcess.map((item, idx) => {
+            {dynamicProcess.map((item, idx) => {
               const PhaseIcon = item.icon;
               const isActive = activePhase === idx;
               const isPassed = idx <= activePhase;
@@ -385,15 +386,15 @@ const AboutPage = () => {
       <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="mb-12">
           <span className="font-mono text-xs font-semibold uppercase tracking-widest text-brand-600 block mb-2">
-            04 // OPERATING PRINCIPLES
+            {copy.valuesEyebrow}
           </span>
           <h2 className="text-3xl font-extrabold font-display text-slate-950">
-            Standards That Govern Every Project
+            {copy.valuesHeading}
           </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {coreValues.map((val) => {
+          {dynamicValues.map((val) => {
             const Icon = val.icon;
             return (
               <div
@@ -418,20 +419,16 @@ const AboutPage = () => {
         <div className="mt-14 bg-[#090D16] bg-architectural-grid-dark text-white rounded-2xl p-8 sm:p-10 flex flex-col sm:flex-row items-center justify-between gap-6 border border-slate-800">
           <div>
             <span className="font-mono text-[11px] uppercase tracking-widest text-brand-400 block mb-1">
-              // SERVICE CATALOGUE
+              {copy.ctaEyebrow}
             </span>
-            <h3 className="text-2xl font-extrabold font-display">
-              Inspect Our Six Core Digital Capabilities
-            </h3>
-            <p className="text-sm text-slate-400 mt-1">
-              Review deliverables, timelines, and request a tailored quotation.
-            </p>
+            <h3 className="text-2xl font-extrabold font-display">{copy.ctaHeading}</h3>
+            <p className="text-sm text-slate-400 mt-1">{copy.ctaSubheading}</p>
           </div>
           <Link
             to="/services"
             className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold shrink-0 transition-all"
           >
-            <span>Explore Capabilities</span>
+            <span>{copy.ctaButtonLabel}</span>
             <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </Link>
         </div>

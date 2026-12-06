@@ -13,16 +13,14 @@ import {
 import Navbar from '../../components/layout/Navbar';
 import Footer from '../../components/layout/Footer';
 import TypewriterText from '../../components/common/TypewriterText';
+import { useSiteContent } from '../../context/SiteContentContext';
 import api from '../../services/api';
 
-const quickSubjects = [
-  'Website Development',
-  'Meta Ads & Digital Marketing',
-  'Landing Page Design',
-  'Technical SEO & Cloud',
-];
-
 const ContactPage = () => {
+  const { content } = useSiteContent();
+  const copy = content.contact;
+  const global = content.global;
+  const quickSubjects = copy.quickSubjects || [];
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -68,25 +66,25 @@ const ContactPage = () => {
   const coordinateItems = [
     {
       label: 'OFFICE LOCATION',
-      value: 'Level 7, Dynamic Tower, Banani C/A, Dhaka-1213, Bangladesh',
+      value: global.officeAddress,
       icon: MapPin,
       mono: false,
     },
     {
       label: 'DIRECT LINE & WHATSAPP',
-      value: '+880 1711-000111',
+      value: global.officePhone,
       icon: Phone,
       mono: true,
     },
     {
       label: 'ELECTRONIC MAIL',
-      value: 'support@dynamicit.com',
+      value: global.officeEmail,
       icon: Mail,
       mono: true,
     },
     {
       label: 'OPERATING HOURS',
-      value: 'Sunday – Thursday: 9:30 AM – 6:30 PM (BST)',
+      value: global.operatingHours,
       icon: Clock,
       mono: false,
     },
@@ -108,21 +106,18 @@ const ContactPage = () => {
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#131C31] border border-blue-500/30 mb-4">
                 <span className="w-2 h-2 rounded-full bg-[#60A5FA] animate-pulse" />
                 <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#60A5FA]">
-                  // DIRECT STUDIO DISPATCH
+                  {copy.eyebrow}
                 </span>
               </div>
               <h1 className="text-3xl sm:text-5xl font-extrabold font-display text-white tracking-tight leading-[1.12]">
-                Initiate a{' '}
+                {copy.titleStart}{' '}
                 <span className="bg-gradient-to-r from-[#60A5FA] via-blue-300 to-white bg-clip-text text-transparent">
-                  Technical Consultation
+                  {copy.titleAccent}
                 </span>
               </h1>
             </div>
             <div className="lg:col-span-5">
-              <TypewriterText
-                label="DISPATCH // TECHNICAL DESK"
-                text="Have a question about our capabilities, pricing, or project workflow? Send us a dispatch below and our engineering leads will respond promptly."
-              />
+              <TypewriterText label={copy.typewriterLabel} text={copy.typewriterText} />
             </div>
           </div>
         </div>
@@ -148,18 +143,18 @@ const ContactPage = () => {
                 <div className="pb-5 border-b border-slate-800/90">
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#60A5FA]">
-                      01 // STUDIO COORDINATES
+                      {copy.coordinatesEyebrow}
                     </span>
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/25 font-mono text-[10px] font-semibold text-emerald-400">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      DESK ONLINE
+                      {copy.deskStatusLabel}
                     </span>
                   </div>
                   <h2 className="text-xl sm:text-2xl font-bold font-display text-white">
-                    Dhaka Engineering Headquarters
+                    {copy.coordinatesHeading}
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-400 mt-1">
-                    Reach out directly or visit our Banani office for an in-person consultation.
+                    {copy.coordinatesSubheading}
                   </p>
                 </div>
 
@@ -199,7 +194,7 @@ const ContactPage = () => {
                     <ShieldCheck className="w-4 h-4" />
                     <span>Direct MongoDB Dispatch</span>
                   </span>
-                  <span className="font-mono text-[11px] text-slate-400">SLA: &lt; 24 Hours</span>
+                  <span className="font-mono text-[11px] text-slate-400">{copy.slaLabel}</span>
                 </div>
               </div>
             </div>
@@ -215,15 +210,13 @@ const ContactPage = () => {
                     <div className="flex items-center gap-2 mb-1">
                       <span className="w-2 h-2 rounded-full bg-[#60A5FA] animate-pulse" />
                       <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#60A5FA]">
-                        02 // INQUIRY CONSOLE
+                        {copy.formEyebrow}
                       </span>
                     </div>
                     <h2 className="text-2xl font-bold font-display text-white">
-                      Send a Project Inquiry
+                      {copy.formHeading}
                     </h2>
-                    <p className="text-xs sm:text-sm text-slate-400 mt-1">
-                      All inquiries are logged directly in our agency database for immediate review.
-                    </p>
+                    <p className="text-xs sm:text-sm text-slate-400 mt-1">{copy.formSubheading}</p>
                   </div>
 
                   <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#141F36] border border-blue-500/30 font-mono text-[11px] font-semibold text-[#60A5FA] self-start sm:self-auto">
@@ -358,7 +351,7 @@ const ContactPage = () => {
                       className="group inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] hover:from-blue-500 hover:to-[#2563EB] disabled:opacity-60 text-white font-semibold text-xs font-mono uppercase tracking-wider transition-all duration-300 shadow-lg shadow-blue-600/30 hover:shadow-blue-500/40 hover:-translate-y-0.5 border border-blue-400/30"
                     >
                       <Send className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      <span>{submitting ? 'Dispatching...' : 'Send Inquiry'}</span>
+                      <span>{submitting ? 'Dispatching...' : copy.submitButtonLabel}</span>
                     </button>
 
                     <span className="font-mono text-[11px] text-slate-400">

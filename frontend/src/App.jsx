@@ -2,7 +2,9 @@ import React, { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
+import { SiteContentProvider } from './context/SiteContentContext';
 import ProtectedRoute from './routes/ProtectedRoute';
+import WhatsAppChatWidget from './components/common/WhatsAppChatWidget';
 
 // Public Pages (Code-Split via React.lazy)
 const HomePage = lazy(() => import('./pages/public/HomePage'));
@@ -33,6 +35,8 @@ const AdminPaymentsPage = lazy(() => import('./pages/admin/AdminPaymentsPage'));
 const AdminMessagesPage = lazy(() => import('./pages/admin/AdminMessagesPage'));
 const AdminServicesPage = lazy(() => import('./pages/admin/AdminServicesPage'));
 const AdminPortfolioPage = lazy(() => import('./pages/admin/AdminPortfolioPage'));
+const AdminPricingPage = lazy(() => import('./pages/admin/AdminPricingPage'));
+const AdminContentPage = lazy(() => import('./pages/admin/AdminContentPage'));
 const AdminCustomersPage = lazy(() => import('./pages/admin/AdminCustomersPage'));
 
 const PageLoader = () => (
@@ -49,7 +53,8 @@ const PageLoader = () => (
 const App = () => {
   return (
     <AuthProvider>
-      <SocketProvider>
+      <SiteContentProvider>
+        <SocketProvider>
         <Router>
           <Suspense fallback={<PageLoader />}>
           <Routes>
@@ -188,6 +193,22 @@ const App = () => {
               }
             />
             <Route
+              path="/admin/pricing"
+              element={
+                <ProtectedRoute allowedRoles={['admin']}>
+                  <AdminPricingPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/content"
+              element={
+                <ProtectedRoute allowedRoles={['admin']}>
+                  <AdminContentPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/admin/customers"
               element={
                 <ProtectedRoute allowedRoles={['admin']}>
@@ -199,9 +220,11 @@ const App = () => {
             {/* Fallback */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          <WhatsAppChatWidget />
         </Suspense>
       </Router>
-      </SocketProvider>
+        </SocketProvider>
+      </SiteContentProvider>
     </AuthProvider>
   );
 };

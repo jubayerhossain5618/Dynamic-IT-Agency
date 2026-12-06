@@ -326,7 +326,78 @@ const INITIAL_PORTFOLIO_ITEMS = [
   },
 ];
 
+const INITIAL_PRICING_PACKAGES = [
+  {
+    code: 'TIER // 01',
+    name: 'Starter Presence Package',
+    slug: 'starter-presence-package',
+    badge: 'Ideal for New Ventures',
+    price: 6500,
+    priceSuffix: '/ BASE',
+    billingNote: 'One-Time Project Base Rate',
+    description:
+      'Launch your brand online with a fast, responsive landing page or starter web presence and essential setup.',
+    features: [
+      'Responsive Single-Page / Landing Page Website',
+      'Mobile-First UI & Contact Lead Form',
+      'Domain & SSL Configuration Assistance',
+      'Basic On-Page SEO Meta Tags',
+      '7 Days Delivery & Portal Tracking',
+    ],
+    ctaLabel: 'Request Custom Quotation',
+    featured: false,
+    isActive: true,
+    displayOrder: 1,
+  },
+  {
+    code: 'TIER // 02',
+    name: 'Business Growth Package',
+    slug: 'business-growth-package',
+    badge: 'Recommended Flagship',
+    price: 15000,
+    priceSuffix: '/ BASE',
+    billingNote: 'Complete Business Package',
+    description:
+      'Complete five-page responsive business website engineered for growing companies and service brands.',
+    features: [
+      'Five-Page Responsive Business Website',
+      'Custom UI/UX & Brand Color Integration',
+      'Dynamic Service & Inquiry Management',
+      'Speed Optimization & Technical SEO Setup',
+      '15 Days Estimated Delivery with Milestone Tracking',
+      '30 Days Post-Launch Technical Support',
+    ],
+    ctaLabel: 'Request Custom Quotation',
+    featured: true,
+    isActive: true,
+    displayOrder: 2,
+  },
+  {
+    code: 'TIER // 03',
+    name: 'Full-Scale Digital Accelerator',
+    slug: 'full-scale-digital-accelerator',
+    badge: 'Enterprise & E-Commerce',
+    price: 28000,
+    priceSuffix: '/ BASE',
+    billingNote: 'Full-Stack & Marketing Suite',
+    description:
+      'Custom full-stack web application combined with Meta Ads funnel setup and technical SEO growth strategy.',
+    features: [
+      'Full-Stack Custom Web Application (React + Node.js)',
+      'Role-Based Admin & Customer Dashboard',
+      'Meta Pixel, Conversions API & Retargeting Setup',
+      'Comprehensive Technical & Local SEO Audit',
+      'Dedicated Project Manager & Priority Support',
+    ],
+    ctaLabel: 'Request Custom Quotation',
+    featured: false,
+    isActive: true,
+    displayOrder: 3,
+  },
+];
+
 module.exports = {
   SIX_CORE_SERVICES,
   INITIAL_PORTFOLIO_ITEMS,
+  INITIAL_PRICING_PACKAGES,
 };

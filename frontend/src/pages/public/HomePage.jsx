@@ -18,6 +18,7 @@ import {
 import Navbar from '../../components/layout/Navbar';
 import Footer from '../../components/layout/Footer';
 import ServiceIcon from '../../components/common/ServiceIcon';
+import { useSiteContent } from '../../context/SiteContentContext';
 import api from '../../services/api';
 import { formatCurrency } from '../../utils/formatters';
 
@@ -146,13 +147,66 @@ const faqItems = [
   },
 ];
 
+const heroTaglines = [
+  'Digital Agency Service Management & Project Tracking',
+  'Custom Quotations & Real-Time Milestone Tracking',
+  'Full-Stack Web Engineering & Performance Marketing',
+];
+
 const HomePage = () => {
+  const { content } = useSiteContent();
+  const copy = content.home;
+  const activeTaglines =
+    Array.isArray(copy.heroTaglines) && copy.heroTaglines.length > 0
+      ? copy.heroTaglines
+      : heroTaglines;
+  const dynamicWorkflowSteps = (copy.workflowSteps || workflowSteps).map((step, idx) => ({
+    ...workflowSteps[idx % workflowSteps.length],
+    ...step,
+  }));
+  const dynamicTestimonials = Array.isArray(copy.testimonials)
+    ? copy.testimonials
+    : demoTestimonials;
+  const dynamicFaqs = Array.isArray(copy.faqs) ? copy.faqs : faqItems;
+
   const [services, setServices] = useState([]);
   const [loadingServices, setLoadingServices] = useState(true);
   const [portfolioItems, setPortfolioItems] = useState(featuredPortfolio);
   const [activeStep, setActiveStep] = useState(0);
   const [pausedStep, setPausedStep] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
+  const [taglineIndex, setTaglineIndex] = useState(0);
+  const [typedText, setTypedText] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    const safeIdx = taglineIndex % activeTaglines.length;
+    const currentPhrase = activeTaglines[safeIdx] || '';
+    let delay = isDeleting ? 22 : 45;
+
+    if (!isDeleting && typedText === currentPhrase) {
+      delay = 2200;
+    } else if (isDeleting && typedText === '') {
+      delay = 350;
+    }
+
+    const timer = setTimeout(() => {
+      if (!isDeleting) {
+        if (typedText.length < currentPhrase.length) {
+          setTypedText(currentPhrase.slice(0, typedText.length + 1));
+        } else {
+          setIsDeleting(true);
+        }
+      } else if (typedText.length > 0) {
+        setTypedText(currentPhrase.slice(0, typedText.length - 1));
+      } else {
+        setIsDeleting(false);
+        setTaglineIndex((prev) => (prev + 1) % activeTaglines.length);
+      }
+    }, delay);
+
+    return () => clearTimeout(timer);
+  }, [typedText, isDeleting, taglineIndex, activeTaglines]);
 
   useEffect(() => {
     const loadHomepageData = async () => {
@@ -201,20 +255,24 @@ const HomePage = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             {/* Left Value Proposition */}
             <div className="lg:col-span-7 space-y-6 animate-reveal-up">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-white/[0.06] border border-white/10 text-xs font-medium text-[#60A5FA]">
-                <span className="w-2 h-2 rounded-full bg-[#60A5FA]" />
-                <span>Digital Agency Service Management & Project Tracking</span>
+              <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-lg bg-[#131D33]/90 border border-blue-500/30 shadow-inner text-xs font-mono font-medium text-[#60A5FA] min-h-[34px]">
+                <span className="w-2 h-2 rounded-full bg-[#60A5FA] animate-pulse shrink-0" />
+                <span className="inline-flex items-center">
+                  <span>{typedText}</span>
+                  <span
+                    aria-hidden="true"
+                    className="inline-block w-[2px] h-3.5 bg-[#60A5FA] ml-1 animate-pulse"
+                  />
+                </span>
               </div>
 
               <h1 className="text-4xl sm:text-5xl font-extrabold font-display tracking-tight text-white leading-[1.12]">
-                Grow Your Business with{' '}
-                <span className="text-[#60A5FA]">Smart Digital Solutions.</span>
+                {copy.heroTitleStart}{' '}
+                <span className="text-[#60A5FA]">{copy.heroTitleAccent}</span>
               </h1>
 
               <p className="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
-                From website development to digital marketing, Dynamic IT helps businesses build
-                and grow their online presence—with custom quotations, milestone tracking, and
-                transparent payment records in one client portal.
+                {copy.heroSubtitle}
               </p>
 
               <div className="flex flex-wrap items-center gap-3.5 pt-2">
@@ -222,32 +280,26 @@ const HomePage = () => {
                   to="/register"
                   className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-[#2563EB] hover:bg-blue-600 text-white font-semibold text-sm shadow-sm transition-all"
                 >
-                  <span>Get Started</span>
+                  <span>{copy.heroPrimaryCta}</span>
                   <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </Link>
                 <Link
                   to="/services"
                   className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-slate-100 border border-white/15 font-semibold text-sm transition-all"
                 >
-                  <span>Explore Services</span>
+                  <span>{copy.heroSecondaryCta}</span>
                   <ArrowRight className="w-4 h-4 text-slate-300" />
                 </Link>
               </div>
 
               {/* Clear Agency Workflow Summary Strip */}
               <div className="pt-8 grid grid-cols-3 gap-6 border-t border-slate-800 max-w-xl">
-                <div>
-                  <p className="text-xl font-bold font-display text-white">6 Core Services</p>
-                  <p className="text-xs text-slate-400 mt-0.5">Web, Marketing, SEO & Hosting</p>
-                </div>
-                <div className="border-l border-slate-800 pl-6">
-                  <p className="text-xl font-bold font-display text-white">Custom Quotes</p>
-                  <p className="text-xs text-slate-400 mt-0.5">Clear scope before you commit</p>
-                </div>
-                <div className="border-l border-slate-800 pl-6">
-                  <p className="text-xl font-bold font-display text-white">0% → 100%</p>
-                  <p className="text-xs text-slate-400 mt-0.5">Live milestone progress tracking</p>
-                </div>
+                {(copy.heroStats || []).map((stat, idx) => (
+                  <div key={idx} className={idx > 0 ? 'border-l border-slate-800 pl-6' : ''}>
+                    <p className="text-xl font-bold font-display text-white">{stat.title}</p>
+                    <p className="text-xs text-slate-400 mt-0.5">{stat.subtitle}</p>
+                  </div>
+                ))}
               </div>
             </div>
 
@@ -343,11 +395,14 @@ const HomePage = () => {
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6 border-b border-slate-200 pb-6">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-[#2563EB] block mb-1.5">
-              Our Services
+              {copy.servicesEyebrow}
             </span>
             <h2 className="text-3xl font-extrabold font-display text-[#101828]">
-              Digital Services Built for Growing Businesses
+              {copy.servicesHeading}
             </h2>
+            {copy.servicesSubheading && (
+              <p className="text-sm text-[#667085] mt-1">{copy.servicesSubheading}</p>
+            )}
           </div>
           <Link
             to="/services"
@@ -412,100 +467,16 @@ const HomePage = () => {
         )}
       </section>
 
-      {/* Why Choose Dynamic IT — Asymmetric Split */}
-      <section className="py-20 bg-white border-y border-slate-200/90">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            <div className="lg:col-span-5 space-y-4">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#2563EB] block">
-                Why Choose Dynamic IT
-              </span>
-              <h2 className="text-3xl font-extrabold font-display text-[#101828] leading-tight">
-                A Clearer Way to Commission and Track Digital Work
-              </h2>
-              <p className="text-sm sm:text-base text-[#667085] leading-relaxed">
-                Instead of managing project scope, pricing, and updates across disconnected chat
-                threads, Dynamic IT gives every client a dedicated workspace from initial request to
-                final handover.
-              </p>
-              <div className="pt-2">
-                <Link
-                  to="/about"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#101828] text-white hover:bg-[#2563EB] text-xs font-semibold transition-colors"
-                >
-                  <span>Learn More About Our Agency</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-            </div>
-
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <div className="studio-card p-6 rounded-xl bg-[#F8F7F4] border border-slate-200/90">
-                <div className="w-10 h-10 rounded-lg bg-[#2563EB] text-white flex items-center justify-center mb-4">
-                  <FileText className="w-5 h-5" />
-                </div>
-                <h3 className="text-base font-bold font-display text-[#101828] mb-1.5">
-                  Written Custom Quotations
-                </h3>
-                <p className="text-sm text-[#667085] leading-relaxed">
-                  Review proposed costs, estimated delivery timelines, and project scope before
-                  approving any work.
-                </p>
-              </div>
-
-              <div className="studio-card p-6 rounded-xl bg-[#F8F7F4] border border-slate-200/90">
-                <div className="w-10 h-10 rounded-lg bg-[#2563EB] text-white flex items-center justify-center mb-4">
-                  <BarChart3 className="w-5 h-5" />
-                </div>
-                <h3 className="text-base font-bold font-display text-[#101828] mb-1.5">
-                  Real-Time Progress & Milestones
-                </h3>
-                <p className="text-sm text-[#667085] leading-relaxed">
-                  Track your project completion percentage and milestone deliverables as our team
-                  builds and tests your solution.
-                </p>
-              </div>
-
-              <div className="studio-card p-6 rounded-xl bg-[#F8F7F4] border border-slate-200/90">
-                <div className="w-10 h-10 rounded-lg bg-[#2563EB] text-white flex items-center justify-center mb-4">
-                  <ShieldCheck className="w-5 h-5" />
-                </div>
-                <h3 className="text-base font-bold font-display text-[#101828] mb-1.5">
-                  Transparent Payment Records
-                </h3>
-                <p className="text-sm text-[#667085] leading-relaxed">
-                  Check your total project cost, recorded payment installments, and remaining
-                  balance at any time.
-                </p>
-              </div>
-
-              <div className="studio-card p-6 rounded-xl bg-[#F8F7F4] border border-slate-200/90">
-                <div className="w-10 h-10 rounded-lg bg-[#2563EB] text-white flex items-center justify-center mb-4">
-                  <MessageSquare className="w-5 h-5" />
-                </div>
-                <h3 className="text-base font-bold font-display text-[#101828] mb-1.5">
-                  Direct Project Communication
-                </h3>
-                <p className="text-sm text-[#667085] leading-relaxed">
-                  Exchange messages directly with the administrator inside your project thread
-                  without losing context.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* How We Work — Interactive 4-Step Workflow */}
       <section className="py-20 bg-[#101828] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-12 gap-4">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-[#60A5FA] block mb-1.5">
-                How We Work
+                {copy.workflowEyebrow}
               </span>
               <h2 className="text-3xl font-extrabold font-display text-white">
-                From Service Request to Project Delivery in 4 Steps
+                {copy.workflowHeading}
               </h2>
             </div>
             <p className="text-slate-400 text-sm max-w-md">
@@ -518,7 +489,9 @@ const HomePage = () => {
             <div className="h-1 w-full bg-slate-800 rounded-full overflow-hidden">
               <div
                 className="h-full bg-[#2563EB] transition-all duration-500 ease-out rounded-full"
-                style={{ width: `${((activeStep + 1) / workflowSteps.length) * 100}%` }}
+                style={{
+                  width: `${((activeStep + 1) / Math.max(dynamicWorkflowSteps.length, 1)) * 100}%`,
+                }}
               />
             </div>
           </div>
@@ -528,7 +501,7 @@ const HomePage = () => {
             onMouseEnter={() => setPausedStep(true)}
             onMouseLeave={() => setPausedStep(false)}
           >
-            {workflowSteps.map((item, idx) => {
+            {dynamicWorkflowSteps.map((item, idx) => {
               const StepIcon = item.icon;
               const isActive = activeStep === idx;
 
@@ -583,15 +556,12 @@ const HomePage = () => {
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-[#2563EB] block mb-1.5">
-              Portfolio Showcase
+              {copy.portfolioEyebrow}
             </span>
             <h2 className="text-3xl font-extrabold font-display text-[#101828]">
-              Featured Sample Projects
+              {copy.portfolioHeading}
             </h2>
-            <p className="text-sm text-[#667085] mt-1">
-              Representative project examples demonstrating the types of web and marketing solutions
-              we deliver.
-            </p>
+            <p className="text-sm text-[#667085] mt-1">{copy.portfolioSubheading}</p>
           </div>
           <Link
             to="/portfolio"
@@ -659,27 +629,26 @@ const HomePage = () => {
           <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-12 gap-6">
             <div className="max-w-2xl">
               <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#60A5FA] block mb-2">
-                04 // CLIENT EXPERIENCE (DEMO PROFILES)
+                {copy.testimonialsEyebrow}
               </span>
               <h2 className="text-3xl sm:text-4xl font-extrabold font-display text-white tracking-tight">
-                What Clients Value About Our Workflow
+                {copy.testimonialsHeading}
               </h2>
               <p className="text-slate-400 mt-2 text-sm sm:text-base">
-                Representative client feedback highlighting how structured quotations, real-time
-                milestone tracking, and unified billing simplify project delivery.
+                {copy.testimonialsSubheading}
               </p>
             </div>
 
             <div className="inline-flex items-center gap-2.5 font-mono text-xs font-semibold text-slate-300 bg-[#131C31] border border-blue-500/30 px-4 py-2.5 rounded-xl self-start lg:self-auto shadow-inner">
               <ShieldCheck className="w-4 h-4 text-[#60A5FA]" />
-              <span>100% PORTAL-TRACKED WORKFLOW</span>
+              <span>{copy.testimonialsBadge}</span>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {demoTestimonials.map((t, index) => (
+            {dynamicTestimonials.map((t, index) => (
               <div
-                key={t.author}
+                key={`${t.author}-${index}`}
                 className="group relative bg-[#101828]/95 hover:bg-[#152036] rounded-2xl border border-slate-800 hover:border-[#3B82F6]/70 p-7 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 shadow-xl hover:shadow-2xl hover:shadow-blue-600/15 overflow-hidden"
               >
                 {/* Top gradient accent bar */}
@@ -699,7 +668,7 @@ const HomePage = () => {
                       {t.service}
                     </span>
                     <span className="font-mono text-[11px] font-semibold text-slate-500 group-hover:text-slate-400 transition-colors">
-                      0{index + 1} / 03
+                      0{index + 1} / 0{dynamicTestimonials.length}
                     </span>
                   </div>
 
@@ -736,19 +705,19 @@ const HomePage = () => {
       <section className="py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="text-center mb-12">
           <span className="text-xs font-bold uppercase tracking-wider text-[#2563EB] block mb-1.5">
-            Frequently Asked Questions
+            {copy.faqEyebrow}
           </span>
           <h2 className="text-3xl font-extrabold font-display text-[#101828]">
-            Common Questions About Working With Dynamic IT
+            {copy.faqHeading}
           </h2>
         </div>
 
         <div className="space-y-3">
-          {faqItems.map((item, idx) => {
+          {dynamicFaqs.map((item, idx) => {
             const isOpen = openFaqIndex === idx;
             return (
               <div
-                key={item.question}
+                key={`${item.question}-${idx}`}
                 className="bg-white rounded-xl border border-slate-200/90 overflow-hidden"
               >
                 <button
@@ -782,25 +751,22 @@ const HomePage = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between gap-8">
           <div className="max-w-2xl">
             <h2 className="text-2xl sm:text-3xl font-extrabold font-display">
-              Ready to Request a Custom Quotation?
+              {copy.ctaHeading}
             </h2>
-            <p className="text-slate-300 mt-2 text-sm sm:text-base">
-              Create your customer account to submit your project requirements or send our team a
-              direct inquiry.
-            </p>
+            <p className="text-slate-300 mt-2 text-sm sm:text-base">{copy.ctaSubheading}</p>
           </div>
           <div className="flex flex-wrap gap-3.5 shrink-0">
             <Link
               to="/register"
               className="px-6 py-3 rounded-lg bg-[#2563EB] hover:bg-blue-600 text-white font-semibold text-sm transition-colors"
             >
-              Create Customer Account
+              {copy.ctaPrimaryLabel}
             </Link>
             <Link
               to="/contact"
               className="px-6 py-3 rounded-lg bg-white/10 hover:bg-white/15 text-white border border-white/15 font-semibold text-sm transition-colors"
             >
-              Contact Us
+              {copy.ctaSecondaryLabel}
             </Link>
           </div>
         </div>

@@ -1,83 +1,50 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, ArrowUpRight, Clock, Sparkles } from 'lucide-react';
+import { CheckCircle2, ArrowUpRight, Clock, Sparkles, Settings2, Tag } from 'lucide-react';
 import Navbar from '../../components/layout/Navbar';
 import Footer from '../../components/layout/Footer';
 import ServiceIcon from '../../components/common/ServiceIcon';
 import TypewriterText from '../../components/common/TypewriterText';
+import { useAuth } from '../../context/AuthContext';
+import { useSiteContent } from '../../context/SiteContentContext';
 import api from '../../services/api';
 import { formatCurrency } from '../../utils/formatters';
 
-const packages = [
-  {
-    code: 'TIER // 01',
-    name: 'Starter Presence Package',
-    badge: 'Ideal for New Ventures',
-    price: 6500,
-    billingNote: 'One-Time Project Base Rate',
-    description:
-      'Launch your brand online with a fast, responsive landing page or starter web presence and essential setup.',
-    features: [
-      'Responsive Single-Page / Landing Page Website',
-      'Mobile-First UI & Contact Lead Form',
-      'Domain & SSL Configuration Assistance',
-      'Basic On-Page SEO Meta Tags',
-      '7 Days Delivery & Portal Tracking',
-    ],
-    featured: false,
-  },
-  {
-    code: 'TIER // 02',
-    name: 'Business Growth Package',
-    badge: 'Recommended Flagship',
-    price: 15000,
-    billingNote: 'Complete Business Package',
-    description:
-      'Complete five-page responsive business website engineered for growing companies and service brands.',
-    features: [
-      'Five-Page Responsive Business Website',
-      'Custom UI/UX & Brand Color Integration',
-      'Dynamic Service & Inquiry Management',
-      'Speed Optimization & Technical SEO Setup',
-      '15 Days Estimated Delivery with Milestone Tracking',
-      '30 Days Post-Launch Technical Support',
-    ],
-    featured: true,
-  },
-  {
-    code: 'TIER // 03',
-    name: 'Full-Scale Digital Accelerator',
-    badge: 'Enterprise & E-Commerce',
-    price: 28000,
-    billingNote: 'Full-Stack & Marketing Suite',
-    description:
-      'Custom full-stack web application combined with Meta Ads funnel setup and technical SEO growth strategy.',
-    features: [
-      'Full-Stack Custom Web Application (React + Node.js)',
-      'Role-Based Admin & Customer Dashboard',
-      'Meta Pixel, Conversions API & Retargeting Setup',
-      'Comprehensive Technical & Local SEO Audit',
-      'Dedicated Project Manager & Priority Support',
-    ],
-    featured: false,
-  },
-];
-
 const PricingPage = () => {
+  const { isAdmin } = useAuth();
+  const { content } = useSiteContent();
+  const copy = content.pricing;
+  const [packages, setPackages] = useState([]);
+  const [loadingPackages, setLoadingPackages] = useState(true);
   const [services, setServices] = useState([]);
   const [activeRow, setActiveRow] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
-    const fetchServices = async () => {
+    const fetchPricingData = async () => {
       try {
-        const { data } = await api.get('/services');
-        setServices(data.services || []);
-      } catch (_err) {
-        setServices([]);
+        setLoadingPackages(true);
+        const [packagesRes, servicesRes] = await Promise.allSettled([
+          api.get('/pricing-packages'),
+          api.get('/services'),
+        ]);
+
+        if (packagesRes.status === 'fulfilled') {
+          setPackages(packagesRes.value.data.packages || []);
+        } else {
+          setPackages([]);
+        }
+
+        if (servicesRes.status === 'fulfilled') {
+          setServices(servicesRes.value.data.services || []);
+        } else {
+          setServices([]);
+        }
+      } finally {
+        setLoadingPackages(false);
       }
     };
-    fetchServices();
+    fetchPricingData();
   }, []);
 
   useEffect(() => {
@@ -101,130 +68,163 @@ const PricingPage = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 animate-reveal-up">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#131C31] border border-blue-500/30 mb-4">
-                <span className="w-2 h-2 rounded-full bg-[#60A5FA] animate-pulse" />
-                <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#60A5FA]">
-                  // TRANSPARENT RATE CARD & PACKAGES
-                </span>
+              <div className="flex flex-wrap items-center gap-3 mb-4">
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#131C31] border border-blue-500/30">
+                  <span className="w-2 h-2 rounded-full bg-[#60A5FA] animate-pulse" />
+                  <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#60A5FA]">
+                    {copy.eyebrow}
+                  </span>
+                </div>
+                {isAdmin && (
+                  <Link
+                    to="/admin/pricing"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-600 text-white text-xs font-semibold transition-colors shadow-md shadow-blue-600/25"
+                  >
+                    <Settings2 className="w-3.5 h-3.5" />
+                    <span>Manage Packages</span>
+                  </Link>
+                )}
               </div>
               <h1 className="text-3xl sm:text-5xl font-extrabold font-display text-white tracking-tight leading-[1.12]">
-                Predictable Investment for{' '}
+                {copy.titleStart}{' '}
                 <span className="bg-gradient-to-r from-[#60A5FA] via-blue-300 to-white bg-clip-text text-transparent">
-                  Every Stage of Scale
+                  {copy.titleAccent}
                 </span>
               </h1>
             </div>
             <div className="lg:col-span-5">
-              <TypewriterText
-                label="COMMERCIAL // RATE ARCHITECTURE"
-                text="Select a structured package below or submit a custom service request to receive an itemized quotation tailored to your technical scope."
-              />
+              <TypewriterText label={copy.typewriterLabel} text={copy.typewriterText} />
             </div>
           </div>
         </div>
       </section>
 
-      {/* Curated Packages Grid */}
+      {/* Curated Packages Grid (Admin-Controlled via MongoDB) */}
       <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
-          {packages.map((pkg) => (
-            <div
-              key={pkg.name}
-              className={`studio-card rounded-2xl p-8 flex flex-col justify-between border relative overflow-hidden ${
-                pkg.featured
-                  ? 'bg-[#090D16] text-white border-brand-500 shadow-2xl'
-                  : 'bg-white text-slate-950 border-slate-200/90 shadow-sm'
-              }`}
+        {loadingPackages ? (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+            {[1, 2, 3].map((n) => (
+              <div
+                key={n}
+                className="rounded-2xl bg-white border border-slate-200/90 h-[520px] animate-pulse"
+              />
+            ))}
+          </div>
+        ) : packages.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+            <Tag className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+            <p className="text-base font-bold font-display text-slate-900">
+              Custom project quotations are available upon request.
+            </p>
+            <Link
+              to="/customer/requests/new"
+              className="mt-4 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#2563EB] text-white text-xs font-semibold"
             >
-              {pkg.featured && (
-                <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-brand-500 via-sky-400 to-brand-500" />
-              )}
-
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-5">
-                  <span
-                    className={`px-3 py-1 rounded-md font-mono text-[11px] font-bold uppercase ${
-                      pkg.featured
-                        ? 'bg-brand-600 text-white'
-                        : 'bg-slate-100 text-slate-700'
-                    }`}
-                  >
-                    {pkg.badge}
-                  </span>
-                  <span
-                    className={`font-mono text-xs font-semibold ${
-                      pkg.featured ? 'text-brand-400' : 'text-slate-400'
-                    }`}
-                  >
-                    {pkg.code}
-                  </span>
-                </div>
-
-                <h2 className="text-xl font-bold font-display mb-2">{pkg.name}</h2>
-                <p
-                  className={`text-sm leading-relaxed mb-6 ${
-                    pkg.featured ? 'text-slate-300' : 'text-slate-600'
-                  }`}
-                >
-                  {pkg.description}
-                </p>
-
-                <div
-                  className={`pb-6 mb-6 border-b ${
-                    pkg.featured ? 'border-white/10' : 'border-slate-200'
-                  }`}
-                >
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="font-mono text-3xl sm:text-4xl font-extrabold">
-                      {formatCurrency(pkg.price)}
-                    </span>
-                    <span
-                      className={`font-mono text-xs ${
-                        pkg.featured ? 'text-slate-400' : 'text-slate-500'
-                      }`}
-                    >
-                      / BASE
-                    </span>
-                  </div>
-                  <span
-                    className={`font-mono text-[11px] block mt-1 ${
-                      pkg.featured ? 'text-brand-300' : 'text-slate-400'
-                    }`}
-                  >
-                    {pkg.billingNote}
-                  </span>
-                </div>
-
-                <ul className="space-y-3 mb-8">
-                  {pkg.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 text-sm">
-                      <CheckCircle2
-                        className={`w-4 h-4 shrink-0 mt-0.5 ${
-                          pkg.featured ? 'text-brand-400' : 'text-emerald-600'
-                        }`}
-                      />
-                      <span className={pkg.featured ? 'text-slate-200' : 'text-slate-700'}>
-                        {f}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <Link
-                to="/customer/requests/new"
-                className={`group w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-semibold text-xs uppercase tracking-wider font-mono transition-all ${
+              <span>Request Custom Quotation</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+            {packages.map((pkg) => (
+              <div
+                key={pkg._id || pkg.name}
+                className={`studio-card rounded-2xl p-8 flex flex-col justify-between border relative overflow-hidden ${
                   pkg.featured
-                    ? 'bg-brand-600 hover:bg-brand-500 text-white shadow-lg shadow-brand-600/25'
-                    : 'bg-[#090D16] hover:bg-brand-600 text-white'
+                    ? 'bg-[#090D16] text-white border-brand-500 shadow-2xl'
+                    : 'bg-white text-slate-950 border-slate-200/90 shadow-sm'
                 }`}
               >
-                <span>Request Custom Quotation</span>
-                <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </Link>
-            </div>
-          ))}
-        </div>
+                {pkg.featured && (
+                  <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-brand-500 via-sky-400 to-brand-500" />
+                )}
+
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-5">
+                    <span
+                      className={`px-3 py-1 rounded-md font-mono text-[11px] font-bold uppercase ${
+                        pkg.featured
+                          ? 'bg-brand-600 text-white'
+                          : 'bg-slate-100 text-slate-700'
+                      }`}
+                    >
+                      {pkg.badge}
+                    </span>
+                    <span
+                      className={`font-mono text-xs font-semibold ${
+                        pkg.featured ? 'text-brand-400' : 'text-slate-400'
+                      }`}
+                    >
+                      {pkg.code}
+                    </span>
+                  </div>
+
+                  <h2 className="text-xl font-bold font-display mb-2">{pkg.name}</h2>
+                  <p
+                    className={`text-sm leading-relaxed mb-6 ${
+                      pkg.featured ? 'text-slate-300' : 'text-slate-600'
+                    }`}
+                  >
+                    {pkg.description}
+                  </p>
+
+                  <div
+                    className={`pb-6 mb-6 border-b ${
+                      pkg.featured ? 'border-white/10' : 'border-slate-200'
+                    }`}
+                  >
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="font-mono text-3xl sm:text-4xl font-extrabold">
+                        {formatCurrency(pkg.price)}
+                      </span>
+                      <span
+                        className={`font-mono text-xs ${
+                          pkg.featured ? 'text-slate-400' : 'text-slate-500'
+                        }`}
+                      >
+                        {pkg.priceSuffix || '/ BASE'}
+                      </span>
+                    </div>
+                    <span
+                      className={`font-mono text-[11px] block mt-1 ${
+                        pkg.featured ? 'text-brand-300' : 'text-slate-400'
+                      }`}
+                    >
+                      {pkg.billingNote}
+                    </span>
+                  </div>
+
+                  <ul className="space-y-3 mb-8">
+                    {(pkg.features || []).map((f) => (
+                      <li key={f} className="flex items-start gap-2.5 text-sm">
+                        <CheckCircle2
+                          className={`w-4 h-4 shrink-0 mt-0.5 ${
+                            pkg.featured ? 'text-brand-400' : 'text-emerald-600'
+                          }`}
+                        />
+                        <span className={pkg.featured ? 'text-slate-200' : 'text-slate-700'}>
+                          {f}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <Link
+                  to="/customer/requests/new"
+                  className={`group w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-semibold text-xs uppercase tracking-wider font-mono transition-all ${
+                    pkg.featured
+                      ? 'bg-brand-600 hover:bg-brand-500 text-white shadow-lg shadow-brand-600/25'
+                      : 'bg-[#090D16] hover:bg-brand-600 text-white'
+                  }`}
+                >
+                  <span>{pkg.ctaLabel || 'Request Custom Quotation'}</span>
+                  <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </Link>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Live Service Starting Rates Table — Deep Midnight Interactive Ledger */}
@@ -255,16 +255,13 @@ const PricingPage = () => {
                 <div className="flex items-center gap-2.5 mb-2">
                   <span className="w-2 h-2 rounded-full bg-[#60A5FA] animate-pulse" />
                   <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#60A5FA]">
-                    // LIVE MONGODB RATE LEDGER
+                    {copy.ledgerEyebrow}
                   </span>
                 </div>
                 <h3 className="text-2xl sm:text-3xl font-extrabold font-display text-white tracking-tight">
-                  Individual Capability Starting Rates
+                  {copy.ledgerHeading}
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-400 mt-1">
-                  Hover or select any capability below to inspect base pricing, delivery windows, and
-                  direct quotation links.
-                </p>
+                <p className="text-xs sm:text-sm text-slate-400 mt-1">{copy.ledgerSubheading}</p>
               </div>
 
               <div className="flex flex-wrap items-center gap-3 self-start lg:self-auto">
@@ -282,7 +279,7 @@ const PricingPage = () => {
                   to="/services"
                   className="group font-mono text-xs font-semibold text-white bg-[#2563EB] hover:bg-blue-500 px-4 py-2.5 rounded-xl inline-flex items-center gap-1.5 transition-all shadow-lg shadow-blue-600/25"
                 >
-                  <span>Inspect Full Specifications</span>
+                  <span>{copy.ledgerButtonLabel}</span>
                   <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </Link>
               </div>

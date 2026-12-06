@@ -32,6 +32,8 @@ const customerRoutes = require('./routes/customerRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const portfolioRoutes = require('./routes/portfolioRoutes');
+const pricingRoutes = require('./routes/pricingRoutes');
+const siteContentRoutes = require('./routes/siteContentRoutes');
 
 const app = express();
 
@@ -180,6 +182,8 @@ app.use('/api/customers', customerRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/portfolio', portfolioRoutes);
+app.use('/api/pricing-packages', pricingRoutes);
+app.use('/api/site-content', siteContentRoutes);
 
 // Optional Single-Server Production Static Frontend Hosting
 const frontendDistPath = path.resolve(__dirname, '../frontend/dist');

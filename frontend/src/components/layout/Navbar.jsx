@@ -9,6 +9,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useSiteContent } from '../../context/SiteContentContext';
 
 const navLinks = [
   { name: 'Home', path: '/' },
@@ -22,6 +23,8 @@ const navLinks = [
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
+  const { content } = useSiteContent();
+  const brand = content.global;
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -44,10 +47,10 @@ const Navbar = () => {
           />
           <div className="flex flex-col">
             <span className="text-lg font-extrabold font-display tracking-tight text-[#101828] leading-none">
-              Dynamic <span className="text-[#2563EB]">IT</span>
+              {brand.brandPrimary} <span className="text-[#2563EB]">{brand.brandAccent}</span>
             </span>
             <span className="text-[11px] font-medium text-[#667085] mt-0.5">
-              Digital Agency & Client Portal
+              {brand.navbarTagline}
             </span>
           </div>
         </Link>

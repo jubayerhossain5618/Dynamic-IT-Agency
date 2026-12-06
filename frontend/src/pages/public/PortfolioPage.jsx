@@ -12,10 +12,13 @@ import Navbar from '../../components/layout/Navbar';
 import Footer from '../../components/layout/Footer';
 import TypewriterText from '../../components/common/TypewriterText';
 import { useAuth } from '../../context/AuthContext';
+import { useSiteContent } from '../../context/SiteContentContext';
 import api from '../../services/api';
 
 const PortfolioPage = () => {
   const { isAdmin } = useAuth();
+  const { content } = useSiteContent();
+  const copy = content.portfolio;
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState('All');
@@ -60,7 +63,7 @@ const PortfolioPage = () => {
                 <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#131C31] border border-blue-500/30">
                   <span className="w-2 h-2 rounded-full bg-[#60A5FA] animate-pulse" />
                   <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#60A5FA]">
-                    // LIVE AGENCY PORTFOLIO ({projects.length} PROJECTS)
+                    {copy.eyebrowPrefix} ({projects.length} PROJECTS)
                   </span>
                 </div>
                 {isAdmin && (
@@ -74,17 +77,14 @@ const PortfolioPage = () => {
                 )}
               </div>
               <h1 className="text-3xl sm:text-5xl font-extrabold font-display text-white tracking-tight leading-[1.12]">
-                Representative Digital{' '}
+                {copy.titleStart}{' '}
                 <span className="bg-gradient-to-r from-[#60A5FA] via-blue-300 to-white bg-clip-text text-transparent">
-                  Projects & Deliverables
+                  {copy.titleAccent}
                 </span>
               </h1>
             </div>
             <div className="lg:col-span-5">
-              <TypewriterText
-                label="PORTFOLIO // DELIVERABLE ARCHIVE"
-                text="Explore live project configurations and client deliverables across our service categories to see the engineering and marketing quality we deliver."
-              />
+              <TypewriterText label={copy.typewriterLabel} text={copy.typewriterText} />
             </div>
           </div>
 

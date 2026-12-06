@@ -7,7 +7,12 @@ const Payment = require('../models/Payment');
 const Message = require('../models/Message');
 const ContactMessage = require('../models/ContactMessage');
 const PortfolioItem = require('../models/PortfolioItem');
-const { SIX_CORE_SERVICES, INITIAL_PORTFOLIO_ITEMS } = require('./seedData');
+const PricingPackage = require('../models/PricingPackage');
+const {
+  SIX_CORE_SERVICES,
+  INITIAL_PORTFOLIO_ITEMS,
+  INITIAL_PRICING_PACKAGES,
+} = require('./seedData');
 
 const ensureInitialData = async (forceReset = false) => {
   if (forceReset) {
@@ -21,6 +26,7 @@ const ensureInitialData = async (forceReset = false) => {
       Message.deleteMany({}),
       ContactMessage.deleteMany({}),
       PortfolioItem.deleteMany({}),
+      PricingPackage.deleteMany({}),
     ]);
     console.log('[Seed] Existing collections cleared.');
   }
@@ -50,6 +56,13 @@ const ensureInitialData = async (forceReset = false) => {
   if (existingPortfolioCount === 0) {
     const createdPortfolio = await PortfolioItem.insertMany(INITIAL_PORTFOLIO_ITEMS);
     console.log(`[Seed] Inserted ${createdPortfolio.length} initial portfolio showcase projects.`);
+  }
+
+  // 1c. Ensure initial pricing packages exist if collection is empty
+  const existingPricingCount = await PricingPackage.countDocuments();
+  if (existingPricingCount === 0) {
+    const createdPackages = await PricingPackage.insertMany(INITIAL_PRICING_PACKAGES);
+    console.log(`[Seed] Inserted ${createdPackages.length} initial pricing packages.`);
   }
 
   // 2. Ensure default Admin account exists

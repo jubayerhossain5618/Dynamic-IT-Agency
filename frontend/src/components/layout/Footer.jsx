@@ -1,8 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, Phone, MapPin, ArrowUpRight, ShieldCheck } from 'lucide-react';
+import { useSiteContent } from '../../context/SiteContentContext';
 
 const Footer = () => {
+  const { content } = useSiteContent();
+  const global = content.global;
+
   return (
     <footer className="bg-[#101828] text-slate-300 border-t border-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -20,20 +24,18 @@ const Footer = () => {
               </div>
               <div>
                 <span className="text-lg font-extrabold font-display text-white tracking-tight block leading-none">
-                  Dynamic <span className="text-[#60A5FA]">IT</span>
+                  {global.brandPrimary}{' '}
+                  <span className="text-[#60A5FA]">{global.brandAccent}</span>
                 </span>
-                <span className="text-xs text-slate-400">
-                  Digital Agency & Project Platform
-                </span>
+                <span className="text-xs text-slate-400">{global.footerSubtitle}</span>
               </div>
             </Link>
             <p className="text-sm text-slate-400 leading-relaxed max-w-sm">
-              We design and build custom web applications, landing pages, brand identities, and
-              digital marketing campaigns—managed end-to-end through our client portal.
+              {global.footerDescription}
             </p>
             <div className="inline-flex items-center gap-2 text-xs text-emerald-400 bg-emerald-950/50 border border-emerald-800/50 px-3 py-1.5 rounded-lg">
               <ShieldCheck className="w-4 h-4" />
-              <span>Transparent Quotations & Milestone Tracking</span>
+              <span>{global.footerBadge}</span>
             </div>
           </div>
 
@@ -132,20 +134,20 @@ const Footer = () => {
           {/* Column 4: Office & Contact */}
           <div className="lg:col-span-3">
             <h3 className="text-xs font-semibold text-white uppercase tracking-wider mb-4">
-              Dhaka Office
+              {global.officeHeading}
             </h3>
             <ul className="space-y-3 text-sm text-slate-400">
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-[#60A5FA] shrink-0 mt-1" />
-                <span>Level 7, Dynamic Tower, Banani C/A, Dhaka-1213, Bangladesh</span>
+                <span>{global.officeAddress}</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-[#60A5FA] shrink-0" />
-                <span>+880 1711-000111</span>
+                <span>{global.officePhone}</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#60A5FA] shrink-0" />
-                <span>support@dynamicit.com</span>
+                <span>{global.officeEmail}</span>
               </li>
             </ul>
           </div>
@@ -153,8 +155,10 @@ const Footer = () => {
 
         {/* Bottom Copyright Bar */}
         <div className="py-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <p>© {new Date().getFullYear()} Dynamic IT. All rights reserved.</p>
-          <p>Digital Agency Service Management & Project Tracking Platform</p>
+          <p>
+            © {new Date().getFullYear()} {global.copyrightText}
+          </p>
+          <p>{global.footerBottomTagline}</p>
         </div>
       </div>
     </footer>

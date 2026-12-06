@@ -5,10 +5,13 @@ import Navbar from '../../components/layout/Navbar';
 import Footer from '../../components/layout/Footer';
 import ServiceIcon from '../../components/common/ServiceIcon';
 import TypewriterText from '../../components/common/TypewriterText';
+import { useSiteContent } from '../../context/SiteContentContext';
 import api from '../../services/api';
 import { formatCurrency } from '../../utils/formatters';
 
 const ServicesPage = () => {
+  const { content } = useSiteContent();
+  const copy = content.services;
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -57,21 +60,18 @@ const ServicesPage = () => {
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#131C31] border border-blue-500/30 mb-4">
                 <span className="w-2 h-2 rounded-full bg-[#60A5FA] animate-pulse" />
                 <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#60A5FA]">
-                  // LIVE MONGODB CATALOGUE ({services.length || 6} CAPABILITIES)
+                  {copy.eyebrowPrefix} ({services.length || 6} CAPABILITIES)
                 </span>
               </div>
               <h1 className="text-3xl sm:text-5xl font-extrabold font-display text-white tracking-tight leading-[1.12]">
-                Digital Engineering &{' '}
+                {copy.titleStart}{' '}
                 <span className="bg-gradient-to-r from-[#60A5FA] via-blue-300 to-white bg-clip-text text-transparent">
-                  Growth Capabilities
+                  {copy.titleAccent}
                 </span>
               </h1>
             </div>
             <div className="lg:col-span-5">
-              <TypewriterText
-                label="CATALOGUE // CAPABILITY MATRIX"
-                text="Select any capability below to inspect technical deliverables, typical timelines, and request a customized quotation."
-              />
+              <TypewriterText label={copy.typewriterLabel} text={copy.typewriterText} />
             </div>
           </div>
 
@@ -100,7 +100,7 @@ const ServicesPage = () => {
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Filter by keyword or stack..."
+                placeholder={copy.searchPlaceholder}
                 className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-[#0B1120] border border-slate-700/80 text-white placeholder:text-slate-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:border-[#3B82F6] transition-all"
               />
             </div>

@@ -11,6 +11,8 @@ import {
   Users,
   Wrench,
   Layers,
+  Tag,
+  FileEdit,
   LogOut,
   Menu,
   X,
@@ -43,7 +45,9 @@ const adminNavItems = [
   { name: 'Communications', path: '/admin/messages', icon: MessageSquare, code: '06' },
   { name: 'Service Catalogue', path: '/admin/services', icon: Wrench, code: '07' },
   { name: 'Portfolio Showcase', path: '/admin/portfolio', icon: Layers, code: '08' },
-  { name: 'Client Directory', path: '/admin/customers', icon: Users, code: '09' },
+  { name: 'Pricing Packages', path: '/admin/pricing', icon: Tag, code: '09' },
+  { name: 'Site Text & CMS', path: '/admin/content', icon: FileEdit, code: '10' },
+  { name: 'Client Directory', path: '/admin/customers', icon: Users, code: '11' },
 ];
 
 const DashboardLayout = ({ children, title, subtitle, actions }) => {
