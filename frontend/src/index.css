@@ -96,6 +96,15 @@
   }
 }
 
+@keyframes marqueeSlide {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
 .animate-pulse-flow {
   animation: pulseFlow 3.5s ease-in-out infinite;
 }
@@ -110,6 +119,16 @@
 
 .animate-scale-in {
   animation: scaleIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.testimonial-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeSlide 28s linear infinite;
+}
+
+.testimonial-marquee-track:hover {
+  animation-play-state: paused;
 }
 
 .delay-75 {

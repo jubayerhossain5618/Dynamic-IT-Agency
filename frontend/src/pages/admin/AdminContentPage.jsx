@@ -14,10 +14,15 @@ import {
   Tag,
   Layers,
   Mail,
+  Upload,
+  Image as ImageIcon,
+  ArrowUp,
+  ArrowDown,
   X,
 } from 'lucide-react';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import { useSiteContent } from '../../context/SiteContentContext';
+import api from '../../services/api';
 
 const TABS = [
   { key: 'global', label: 'Brand & Footer', icon: Globe, previewPath: '/' },
@@ -71,6 +76,7 @@ const AdminContentPage = () => {
   const [draft, setDraft] = useState(content.home || {});
   const [saving, setSaving] = useState(false);
   const [resetting, setResetting] = useState(false);
+  const [uploadingSlideIdx, setUploadingSlideIdx] = useState(null);
   const [feedback, setFeedback] = useState({ type: '', message: '' });
 
   useEffect(() => {
@@ -109,6 +115,48 @@ const AdminContentPage = () => {
         (_, i) => i !== index
       ),
     }));
+  };
+
+  const moveArrayItem = (arrayKey, fromIndex, toIndex) => {
+    setDraft((prev) => {
+      const list = Array.isArray(prev[arrayKey]) ? [...prev[arrayKey]] : [];
+      if (toIndex < 0 || toIndex >= list.length) return prev;
+      const [moved] = list.splice(fromIndex, 1);
+      list.splice(toIndex, 0, moved);
+      return { ...prev, [arrayKey]: list };
+    });
+  };
+
+  const handleSlideImageUpload = async (index, e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setFeedback({ type: '', message: '' });
+    try {
+      setUploadingSlideIdx(index);
+      const payload = new FormData();
+      payload.append('imageFile', file);
+      const { data } = await api.post('/site-content/upload-image', payload, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      if (data?.imageUrl) {
+        updateArrayItem('heroSlides', index, 'image', data.imageUrl);
+        setFeedback({
+          type: 'success',
+          message: `Slide #${index + 1} image uploaded! Click "Save Changes" to publish it live.`,
+        });
+      }
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        message:
+          err.response?.data?.message ||
+          'Image upload failed. Please upload a valid JPG or PNG image under 8MB.',
+      });
+    } finally {
+      setUploadingSlideIdx(null);
+      e.target.value = '';
+    }
   };
 
   const handleSave = async (e) => {
@@ -470,6 +518,142 @@ const AdminContentPage = () => {
                       value={stat.subtitle}
                       onChange={(v) => updateArrayItem('heroStats', idx, 'subtitle', v)}
                     />
+                  </div>
+                ))}
+              </div>
+            </SectionCard>
+
+            <SectionCard
+              title="Hero Moving Image Showcase (Right Panel)"
+              subtitle="Upload JPG/PNG images or paste image URLs for the animated sliding showcase on the right side of the Home hero"
+              action={
+                <button
+                  type="button"
+                  onClick={() =>
+                    addArrayItem('heroSlides', {
+                      badge: 'Agency Showcase',
+                      title: 'New Digital Showcase Slide',
+                      subtitle: 'Describe the project or capability highlighted in this slide.',
+                      image:
+                        'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1000&q=80',
+                    })
+                  }
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white shadow-xs"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Hero Slide</span>
+                </button>
+              }
+            >
+              <div className="space-y-4">
+                {(draft.heroSlides || []).map((slide, idx) => (
+                  <div
+                    key={idx}
+                    className="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start"
+                  >
+                    {/* Live Slide Preview */}
+                    <div className="lg:col-span-4 space-y-2">
+                      <div className="h-36 rounded-xl bg-slate-900 border border-slate-200 overflow-hidden relative flex items-center justify-center">
+                        {slide.image ? (
+                          <img
+                            src={slide.image}
+                            alt={slide.title || `Slide ${idx + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="text-slate-400 text-xs flex flex-col items-center gap-1">
+                            <ImageIcon className="w-5 h-5" />
+                            <span>No image set</span>
+                          </div>
+                        )}
+                        <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/70 text-white font-mono text-[10px] font-bold">
+                          SLIDE 0{idx + 1}
+                        </span>
+                      </div>
+
+                      <label className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer transition-colors">
+                        <Upload className="w-3.5 h-3.5 text-[#2563EB]" />
+                        <span>
+                          {uploadingSlideIdx === idx ? 'Uploading...' : 'Upload JPG / PNG'}
+                        </span>
+                        <input
+                          type="file"
+                          accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                          disabled={uploadingSlideIdx === idx}
+                          onChange={(e) => handleSlideImageUpload(idx, e)}
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
+
+                    {/* Slide Details & Controls */}
+                    <div className="lg:col-span-8 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-xs font-bold text-[#2563EB]">
+                          Slide #{idx + 1} Configuration
+                        </span>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => moveArrayItem('heroSlides', idx, idx - 1)}
+                            title="Move slide up"
+                            className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 disabled:opacity-40"
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === (draft.heroSlides || []).length - 1}
+                            onClick={() => moveArrayItem('heroSlides', idx, idx + 1)}
+                            title="Move slide down"
+                            className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 disabled:opacity-40"
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </button>
+                          {(draft.heroSlides || []).length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => removeArrayItem('heroSlides', idx)}
+                              title="Remove slide"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-xs font-semibold text-rose-600 ml-1"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>Remove</span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      <Field
+                        label="Image URL (Or use Upload JPG / PNG button)"
+                        value={slide.image}
+                        onChange={(v) => updateArrayItem('heroSlides', idx, 'image', v)}
+                        placeholder="https://images.unsplash.com/..."
+                      />
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <Field
+                          label="Category / Tag Badge"
+                          value={slide.badge}
+                          onChange={(v) => updateArrayItem('heroSlides', idx, 'badge', v)}
+                          placeholder="Web Engineering"
+                        />
+                        <Field
+                          label="Slide Title"
+                          value={slide.title}
+                          onChange={(v) => updateArrayItem('heroSlides', idx, 'title', v)}
+                          placeholder="Full-Stack Business Websites"
+                        />
+                      </div>
+
+                      <Field
+                        label="Slide Caption / Subtitle"
+                        value={slide.subtitle}
+                        onChange={(v) => updateArrayItem('heroSlides', idx, 'subtitle', v)}
+                        placeholder="Short caption overlaid at the bottom of the moving image..."
+                      />
+                    </div>
                   </div>
                 ))}
               </div>

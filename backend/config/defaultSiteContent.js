@@ -37,6 +37,36 @@ const DEFAULT_SITE_CONTENT = {
       { title: 'Custom Quotes', subtitle: 'Clear scope before you commit' },
       { title: '0% → 100%', subtitle: 'Live milestone progress tracking' },
     ],
+    heroSlides: [
+      {
+        badge: 'Web Engineering',
+        title: 'Full-Stack Business Websites & Client Portals',
+        subtitle: 'Custom React, Node.js & MongoDB platforms engineered for speed and scale.',
+        image:
+          'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1000&q=80',
+      },
+      {
+        badge: 'Performance Marketing',
+        title: 'Data-Driven Meta Ads & Conversion Funnels',
+        subtitle: 'Precision audience targeting, Meta Pixel & Conversions API tracking.',
+        image:
+          'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80',
+      },
+      {
+        badge: 'UI/UX & Landing Pages',
+        title: 'High-Converting Product Launch Experiences',
+        subtitle: 'Mobile-first studio interfaces crafted to capture qualified client leads.',
+        image:
+          'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=1000&q=80',
+      },
+      {
+        badge: 'SEO & Cloud Systems',
+        title: 'Technical SEO & Managed Cloud Deployment',
+        subtitle: 'SSL security, Core Web Vitals tuning, and organic growth architecture.',
+        image:
+          'https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?auto=format&fit=crop&w=1000&q=80',
+      },
+    ],
     servicesEyebrow: 'Our Services',
     servicesHeading: 'Digital Services Built for Business Growth',
     servicesSubheading:

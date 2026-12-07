@@ -14,6 +14,8 @@ import {
   Rocket,
   Activity,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import Navbar from '../../components/layout/Navbar';
 import Footer from '../../components/layout/Footer';
@@ -168,16 +170,51 @@ const HomePage = () => {
     ? copy.testimonials
     : demoTestimonials;
   const dynamicFaqs = Array.isArray(copy.faqs) ? copy.faqs : faqItems;
+  const dynamicHeroSlides =
+    Array.isArray(copy.heroSlides) && copy.heroSlides.length > 0
+      ? copy.heroSlides
+      : [
+          {
+            badge: 'Web Engineering',
+            title: 'Full-Stack Business Websites & Client Portals',
+            subtitle: 'Custom React, Node.js & MongoDB platforms engineered for speed and scale.',
+            image:
+              'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1000&q=80',
+          },
+        ];
 
   const [services, setServices] = useState([]);
   const [loadingServices, setLoadingServices] = useState(true);
   const [portfolioItems, setPortfolioItems] = useState(featuredPortfolio);
   const [activeStep, setActiveStep] = useState(0);
   const [pausedStep, setPausedStep] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [pausedSlide, setPausedSlide] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
   const [taglineIndex, setTaglineIndex] = useState(0);
   const [typedText, setTypedText] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    if (pausedSlide || dynamicHeroSlides.length <= 1) return undefined;
+    const timer = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % dynamicHeroSlides.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [pausedSlide, dynamicHeroSlides.length]);
+
+  const safeSlideIdx = activeSlide % dynamicHeroSlides.length;
+  const currentSlide = dynamicHeroSlides[safeSlideIdx] || dynamicHeroSlides[0];
+
+  const handlePrevSlide = () => {
+    setActiveSlide(
+      (prev) => (prev - 1 + dynamicHeroSlides.length) % dynamicHeroSlides.length
+    );
+  };
+
+  const handleNextSlide = () => {
+    setActiveSlide((prev) => (prev + 1) % dynamicHeroSlides.length);
+  };
 
   useEffect(() => {
     const safeIdx = taglineIndex % activeTaglines.length;
@@ -303,78 +340,135 @@ const HomePage = () => {
               </div>
             </div>
 
-            {/* Right Interactive Portal Preview */}
+            {/* Right Interactive Moving Image Showcase (Admin-Controlled via CMS) */}
             <div className="lg:col-span-5 animate-reveal-up delay-150">
-              <div className="rounded-xl bg-slate-900 border border-slate-700/80 shadow-2xl overflow-hidden">
-                <div className="px-4 py-3 bg-[#0B101B] border-b border-slate-800 flex items-center justify-between">
+              <div
+                onMouseEnter={() => setPausedSlide(true)}
+                onMouseLeave={() => setPausedSlide(false)}
+                className="rounded-2xl bg-[#0D1526] border border-slate-700/80 shadow-2xl shadow-blue-950/50 overflow-hidden"
+              >
+                {/* Top Studio Chrome Bar */}
+                <div className="px-4 py-3 bg-[#090F1C] border-b border-slate-800 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
                     <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
                   </div>
-                  <span className="text-xs font-mono text-slate-400">
-                    Client Portal — Project Tracker
+                  <span className="text-[11px] font-mono text-slate-400 truncate">
+                    Live Showcase • 0{safeSlideIdx + 1} / 0{dynamicHeroSlides.length}
                   </span>
-                  <span className="text-[11px] font-medium text-emerald-400">● Active</span>
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-emerald-400">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span>Live</span>
+                  </span>
                 </div>
 
-                <div className="p-6 space-y-5">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-lg bg-white p-1 flex items-center justify-center">
+                {/* Moving Image Stage (Crossfade + Continuous Ken Burns Motion) */}
+                <div className="relative h-[280px] sm:h-[310px] w-full overflow-hidden bg-slate-950 group">
+                  {dynamicHeroSlides.map((slide, idx) => {
+                    const isCurrent = idx === safeSlideIdx;
+                    return (
+                      <div
+                        key={`${slide.title}-${idx}`}
+                        className={`absolute inset-0 transition-all duration-700 ease-in-out ${
+                          isCurrent
+                            ? 'opacity-100 translate-x-0 z-10'
+                            : 'opacity-0 translate-x-4 z-0 pointer-events-none'
+                        }`}
+                      >
                         <img
-                          src="/logo.png"
-                          alt="Dynamic IT Logo"
-                          className="w-full h-full object-contain"
+                          src={slide.image}
+                          alt={slide.title || `Showcase ${idx + 1}`}
+                          className={`w-full h-full object-cover transition-transform duration-[4200ms] ease-out ${
+                            isCurrent ? 'scale-110' : 'scale-100'
+                          }`}
                         />
+                        {/* Deep Midnight Bottom Vignette */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#090F1C] via-[#090F1C]/45 to-transparent" />
                       </div>
-                      <div>
-                        <p className="text-xs text-slate-400">Website Development</p>
-                        <p className="text-sm font-bold text-white">
-                          Five-Page Responsive Business Website
-                        </p>
-                      </div>
-                    </div>
-                    <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                      In Progress
-                    </span>
-                  </div>
+                    );
+                  })}
 
-                  <div className="p-4 rounded-lg bg-[#101828] border border-slate-800 space-y-3">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-300 font-medium">Completion Progress</span>
-                      <span className="text-[#60A5FA] font-bold">65%</span>
-                    </div>
-                    <div className="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
-                      <div className="h-full bg-[#2563EB] rounded-full w-[65%]" />
-                    </div>
-                    <div className="grid grid-cols-2 gap-2 pt-1 text-xs text-slate-400">
-                      <div className="flex items-center gap-1.5">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>UI Design Approved</span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-[#60A5FA]" />
-                        <span>Frontend & API Build</span>
-                      </div>
-                    </div>
-                  </div>
+                  {/* Floating Prev / Next Controls */}
+                  {dynamicHeroSlides.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={handlePrevSlide}
+                        aria-label="Previous showcase slide"
+                        className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-[#0B1120]/75 hover:bg-[#2563EB] border border-white/15 text-white flex items-center justify-center transition-all opacity-80 group-hover:opacity-100"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleNextSlide}
+                        aria-label="Next showcase slide"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-[#0B1120]/75 hover:bg-[#2563EB] border border-white/15 text-white flex items-center justify-center transition-all opacity-80 group-hover:opacity-100"
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </>
+                  )}
 
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="p-3.5 rounded-lg bg-white/[0.03] border border-slate-800">
-                      <span className="text-xs text-slate-400 block">Approved Quotation</span>
-                      <p className="text-base font-bold text-white mt-0.5">৳15,000</p>
-                      <span className="text-[11px] text-emerald-400">Accepted by Customer</span>
-                    </div>
-                    <div className="p-3.5 rounded-lg bg-white/[0.03] border border-slate-800">
-                      <span className="text-xs text-slate-400 block">Estimated Delivery</span>
-                      <p className="text-base font-bold text-white mt-0.5">15 Days</p>
-                      <span className="text-[11px] text-slate-400">3 Milestones Tracked</span>
-                    </div>
+                  {/* Slide Caption Overlay */}
+                  <div className="absolute bottom-0 inset-x-0 z-20 p-5 space-y-1.5">
+                    {currentSlide?.badge && (
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#2563EB]/90 text-white font-mono text-[10px] font-bold uppercase tracking-wider shadow-md">
+                        {currentSlide.badge}
+                      </span>
+                    )}
+                    <h3 className="text-base sm:text-lg font-bold font-display text-white leading-snug">
+                      {currentSlide?.title}
+                    </h3>
+                    {currentSlide?.subtitle && (
+                      <p className="text-xs text-slate-300 leading-relaxed line-clamp-2">
+                        {currentSlide.subtitle}
+                      </p>
+                    )}
                   </div>
+                </div>
 
-                  <div className="pt-2 border-t border-slate-800 flex items-center justify-between text-xs">
-                    <span className="text-slate-400">Real-Time Database Workflow</span>
+                {/* Animated Slide Progress Beam */}
+                <div className="h-1 w-full bg-slate-800 relative overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-[#2563EB] to-[#60A5FA] transition-all duration-700 ease-out"
+                    style={{
+                      width: `${((safeSlideIdx + 1) / Math.max(dynamicHeroSlides.length, 1)) * 100}%`,
+                    }}
+                  />
+                </div>
+
+                {/* Interactive Thumbnail Filmstrip & Portal Footer */}
+                <div className="p-4 bg-[#0D1526] space-y-3.5">
+                  {dynamicHeroSlides.length > 1 && (
+                    <div className="grid grid-cols-4 gap-2">
+                      {dynamicHeroSlides.slice(0, 4).map((slide, idx) => {
+                        const isSelected = idx === safeSlideIdx;
+                        return (
+                          <button
+                            key={`thumb-${idx}`}
+                            type="button"
+                            onClick={() => setActiveSlide(idx)}
+                            className={`relative h-12 rounded-lg overflow-hidden border transition-all duration-300 ${
+                              isSelected
+                                ? 'border-[#60A5FA] ring-2 ring-[#2563EB]/50 scale-[1.03]'
+                                : 'border-slate-800 opacity-55 hover:opacity-90'
+                            }`}
+                          >
+                            <img
+                              src={slide.image}
+                              alt={slide.title || `Thumbnail ${idx + 1}`}
+                              className="w-full h-full object-cover"
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  <div className="pt-2.5 border-t border-slate-800 flex items-center justify-between text-xs">
+                    <span className="text-slate-400">Real-Time Agency Portal</span>
                     <Link
                       to="/login"
                       className="text-[#60A5FA] hover:text-blue-300 font-semibold inline-flex items-center gap-1"
@@ -645,58 +739,68 @@ const HomePage = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {dynamicTestimonials.map((t, index) => (
-              <div
-                key={`${t.author}-${index}`}
-                className="group relative bg-[#101828]/95 hover:bg-[#152036] rounded-2xl border border-slate-800 hover:border-[#3B82F6]/70 p-7 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 shadow-xl hover:shadow-2xl hover:shadow-blue-600/15 overflow-hidden"
-              >
-                {/* Top gradient accent bar */}
-                <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#2563EB] via-[#60A5FA] to-transparent opacity-60 group-hover:opacity-100 transition-opacity duration-300" />
+          {/* Seamless Continuous Sliding Testimonials Marquee (Pauses on Hover) */}
+          <div className="relative overflow-hidden py-3 -mx-4 px-4 sm:mx-0 sm:px-0">
+            {/* Soft Left & Right Midnight Edge Masks */}
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 bg-gradient-to-r from-[#0B1120] to-transparent z-20" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-20 bg-gradient-to-l from-[#0B1120] to-transparent z-20" />
 
-                {/* Subtle decorative quotation watermark */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none select-none absolute top-3 right-5 font-display text-6xl font-extrabold leading-none text-[#2563EB]/15 group-hover:text-[#60A5FA]/25 transition-colors duration-300"
-                >
-                  &ldquo;
-                </span>
+            <div className="testimonial-marquee-track gap-6">
+              {[...dynamicTestimonials, ...dynamicTestimonials].map((t, loopIdx) => {
+                const originalIndex = loopIdx % Math.max(dynamicTestimonials.length, 1);
+                return (
+                  <div
+                    key={`${t.author}-${loopIdx}`}
+                    className="group relative w-[310px] sm:w-[380px] shrink-0 bg-[#101828]/95 hover:bg-[#152036] rounded-2xl border border-slate-800 hover:border-[#3B82F6]/70 p-7 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 shadow-xl hover:shadow-2xl hover:shadow-blue-600/15 overflow-hidden"
+                  >
+                    {/* Top gradient accent bar */}
+                    <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#2563EB] via-[#60A5FA] to-transparent opacity-60 group-hover:opacity-100 transition-opacity duration-300" />
 
-                <div className="relative z-10">
-                  <div className="flex items-center justify-between gap-2 mb-5">
-                    <span className="inline-flex items-center px-3 py-1 rounded-md bg-[#1E2D4A] text-[#60A5FA] border border-blue-500/30 text-xs font-semibold">
-                      {t.service}
+                    {/* Subtle decorative quotation watermark */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none select-none absolute top-3 right-5 font-display text-6xl font-extrabold leading-none text-[#2563EB]/15 group-hover:text-[#60A5FA]/25 transition-colors duration-300"
+                    >
+                      &ldquo;
                     </span>
-                    <span className="font-mono text-[11px] font-semibold text-slate-500 group-hover:text-slate-400 transition-colors">
-                      0{index + 1} / 0{dynamicTestimonials.length}
-                    </span>
-                  </div>
 
-                  <p className="text-sm sm:text-[15px] text-slate-200 leading-relaxed mb-6">
-                    &ldquo;{t.quote}&rdquo;
-                  </p>
-                </div>
+                    <div className="relative z-10">
+                      <div className="flex items-center justify-between gap-2 mb-5">
+                        <span className="inline-flex items-center px-3 py-1 rounded-md bg-[#1E2D4A] text-[#60A5FA] border border-blue-500/30 text-xs font-semibold">
+                          {t.service}
+                        </span>
+                        <span className="font-mono text-[11px] font-semibold text-slate-500 group-hover:text-slate-400 transition-colors">
+                          0{originalIndex + 1} / 0{dynamicTestimonials.length}
+                        </span>
+                      </div>
 
-                <div className="relative z-10 space-y-4 pt-5 border-t border-slate-800/90">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#131C31] border border-slate-800 text-emerald-400 font-mono text-[11px] font-semibold">
-                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                    <span>{t.highlight}</span>
-                  </div>
-
-                  <div className="flex items-center gap-3.5">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] text-white font-display font-bold text-xs flex items-center justify-center shrink-0 shadow-md shadow-blue-600/30 border border-blue-400/30">
-                      {t.initials}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold font-display text-white truncate">
-                        {t.author}
+                      <p className="text-sm sm:text-[15px] text-slate-200 leading-relaxed mb-6">
+                        &ldquo;{t.quote}&rdquo;
                       </p>
-                      <p className="text-xs text-slate-400 mt-0.5 truncate">{t.role}</p>
+                    </div>
+
+                    <div className="relative z-10 space-y-4 pt-5 border-t border-slate-800/90">
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#131C31] border border-slate-800 text-emerald-400 font-mono text-[11px] font-semibold">
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                        <span>{t.highlight}</span>
+                      </div>
+
+                      <div className="flex items-center gap-3.5">
+                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] text-white font-display font-bold text-xs flex items-center justify-center shrink-0 shadow-md shadow-blue-600/30 border border-blue-400/30">
+                          {t.initials}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold font-display text-white truncate">
+                            {t.author}
+                          </p>
+                          <p className="text-xs text-slate-400 mt-0.5 truncate">{t.role}</p>
+                        </div>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </div>
-            ))}
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>

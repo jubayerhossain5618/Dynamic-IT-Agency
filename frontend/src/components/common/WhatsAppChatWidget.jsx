@@ -57,10 +57,10 @@ const WhatsAppChatWidget = () => {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
+    <div className="fixed top-1/2 -translate-y-1/2 right-4 sm:right-5 z-50 flex flex-col items-end gap-3">
       {/* Interactive WhatsApp-style Mini Chat Window */}
       {open && (
-        <div className="w-[330px] sm:w-[360px] rounded-2xl overflow-hidden bg-[#0E1627] border border-slate-700/90 shadow-2xl shadow-slate-950/60 animate-scale-in">
+        <div className="w-[320px] sm:w-[360px] max-h-[82vh] overflow-y-auto rounded-2xl bg-[#0E1627] border border-slate-700/90 shadow-2xl shadow-slate-950/60 animate-scale-in">
           {/* Header */}
           <div className="bg-gradient-to-r from-[#0F766E] via-[#15803D] to-[#16A34A] px-4 py-3.5 text-white flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -161,8 +161,8 @@ const WhatsAppChatWidget = () => {
         )}
         <span className="relative z-10 flex items-center gap-2">
           {open ? <X className="w-5 h-5" /> : <WhatsAppIcon className="w-5 h-5" />}
-          <span className="hidden sm:inline font-display tracking-tight">
-            {open ? 'Close Chat' : 'WhatsApp Chat'}
+          <span className="font-display tracking-tight">
+            {open ? 'Close Chat' : 'Chat with us'}
           </span>
         </span>
       </button>
