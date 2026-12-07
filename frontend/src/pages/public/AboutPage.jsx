@@ -144,42 +144,6 @@ const AboutPage = () => {
               <TypewriterText label={copy.typewriterLabel} text={copy.typewriterText} />
             </div>
           </div>
-
-          {/* Architectural Studio Metrics Strip */}
-          <div className="mt-14 grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {(copy.metrics || []).map((metric, idx) => {
-              const isHighlighted = idx === (copy.metrics || []).length - 1;
-              return (
-                <div
-                  key={metric.label || idx}
-                  className={`group relative p-5 rounded-2xl transition-all duration-300 hover:-translate-y-1 shadow-xl overflow-hidden ${
-                    isHighlighted
-                      ? 'bg-gradient-to-br from-[#162444] to-[#101828] border border-[#3B82F6]/50 hover:border-[#60A5FA] shadow-blue-600/15'
-                      : 'bg-[#101828]/90 hover:bg-[#152036] border border-slate-800 hover:border-[#3B82F6]/60'
-                  }`}
-                >
-                  <div
-                    className={`absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-[#2563EB] to-[#60A5FA] ${
-                      isHighlighted ? '' : 'opacity-0 group-hover:opacity-100 transition-opacity'
-                    }`}
-                  />
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#60A5FA]">
-                    {metric.label}
-                  </span>
-                  <p className="text-2xl font-extrabold font-display text-white mt-1.5">
-                    {metric.value}
-                  </p>
-                  <p
-                    className={`text-xs mt-0.5 ${
-                      isHighlighted ? 'text-slate-300' : 'text-slate-400'
-                    }`}
-                  >
-                    {metric.subtext}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
         </div>
       </section>
 

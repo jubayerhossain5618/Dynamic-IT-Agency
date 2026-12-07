@@ -969,30 +969,6 @@ const AdminContentPage = () => {
                   />
                 </div>
               </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-                {(draft.metrics || []).map((m, idx) => (
-                  <div key={idx} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                    <Field
-                      label={`Metric #${idx + 1} Label`}
-                      value={m.label}
-                      onChange={(v) => updateArrayItem('metrics', idx, 'label', v)}
-                    />
-                    <div className="grid grid-cols-2 gap-2">
-                      <Field
-                        label="Value"
-                        value={m.value}
-                        onChange={(v) => updateArrayItem('metrics', idx, 'value', v)}
-                      />
-                      <Field
-                        label="Subtext"
-                        value={m.subtext}
-                        onChange={(v) => updateArrayItem('metrics', idx, 'subtext', v)}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
             </SectionCard>
 
             <SectionCard title="Mission & Vision Cards">

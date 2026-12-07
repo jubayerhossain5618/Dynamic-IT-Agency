@@ -57,7 +57,7 @@ const WhatsAppChatWidget = () => {
   };
 
   return (
-    <div className="fixed top-1/2 -translate-y-1/2 right-4 sm:right-5 z-50 flex flex-col items-end gap-3">
+    <div className="fixed bottom-5 right-4 sm:right-5 z-50 flex flex-col items-end gap-3">
       {/* Interactive WhatsApp-style Mini Chat Window */}
       {open && (
         <div className="w-[320px] sm:w-[360px] max-h-[82vh] overflow-y-auto rounded-2xl bg-[#0E1627] border border-slate-700/90 shadow-2xl shadow-slate-950/60 animate-scale-in">
